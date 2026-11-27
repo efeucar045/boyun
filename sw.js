@@ -1,6 +1,6 @@
 ﻿// Boyun Duruş Programı - internetsiz çalışma için önbellek
 // Uygulama güncellendiğinde VERSION değerini artır.
-const VERSION = "boyun-v3";
+const VERSION = "boyun-v4";
 const CDN = "https://cdn.jsdelivr.net/npm/three@0.160.0/";
 const FILES = [
   "./", "./index.html", "./xbot.js", "./manifest.webmanifest",
