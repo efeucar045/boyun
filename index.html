@@ -109,6 +109,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .t3{flex:none;display:block}
 img.thumb{object-fit:cover}
 .btn.yt{padding:6px 10px;text-decoration:none;display:inline-block}
+.rpick{flex:1;min-width:0;margin:0 10px;font:inherit;font-size:.9rem;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.exlist li.pick{cursor:pointer;align-items:center}
+.exlist li.pick:hover{background:var(--accent-soft)}
+.go{margin-left:auto;flex:none;padding:6px 10px}
 .fig{display:block;width:100%;max-width:280px;height:auto;margin:0 auto}
 .figbox{background:var(--bg);border-radius:12px;padding:8px;margin-top:10px}
 .phase .fig{max-width:240px;margin-top:6px}
@@ -151,6 +155,7 @@ svg .hl{fill:var(--accent);opacity:.75}
 <div id="runner">
   <div class="rtop">
     <button class="btn" id="rClose">✕ Çık</button>
+    <select id="rPick" class="rpick" aria-label="Harekete geç"></select>
     <span class="muted small" id="rCount"></span>
   </div>
   <div class="bar"><i id="rBar"></i></div>
@@ -483,9 +488,10 @@ function renderToday(){
       </div>
       ${doneToday?`<p class="small" style="color:var(--accent);margin:6px 0 0">✓ Bugün tamamladın. İstersen tekrar yapabilirsin.</p>`:""}
       <ul class="exlist" style="margin-top:8px">
-        ${L.items.map((it,i)=>`<li><div class="num">${i+1}</div>${thumb(it.id)}<div><b>${EX[it.id].name}</b><div class="dose">${dose(it)}</div></div></li>`).join("")}
+        ${L.items.map((it,i)=>`<li class="pick" data-one="${it.id}"><div class="num">${i+1}</div>${thumb(it.id)}<div><b>${EX[it.id].name}</b><div class="dose">${dose(it)}</div></div><button class="btn small go" tabindex="-1">▶ Yap</button></li>`).join("")}
       </ul>
-      <button class="btn primary big" id="start" style="margin-top:12px">▶ Başla</button>
+      <p class="small muted" style="margin:8px 0 0">İstediğin harekete dokun, sadece onu yaparsın. Hepsini sırayla yapmak için:</p>
+      <button class="btn primary big" id="start" style="margin-top:8px">▶ Hepsini sırayla başlat</button>
     </div>
     <div class="card small muted">
       <b style="color:var(--text)">Sıklık:</b> Haftada en az 5 gün, tercihen her gün. Germe hareketlerini gün içinde ayrıca 1–2 kez tekrarlayabilirsin.
@@ -493,6 +499,7 @@ function renderToday(){
     </div>`;
   view.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{S.level=+b.dataset.lv;save();render();});
   document.getElementById("start").onclick=()=>startRun(S.level);
+  view.querySelectorAll("[data-one]").forEach(li=>li.onclick=()=>runOne(li.dataset.one));
   hydrate(view);
 }
 
@@ -503,13 +510,14 @@ function exCard(id){
     <div style="margin-top:6px"><span class="tag">${ex.target}</span>${lv.map(n=>`<span class="tag" style="background:var(--rest-soft);color:var(--rest)">${n}</span>`).join("")}</div>
     <p style="margin:10px 0 0"><b>Kısaca:</b> ${SHORT[id]}</p>
     ${stage(id)}
-    <div style="text-align:center;margin-top:10px">${ytBtn(id)}</div>
+    <div class="row" style="justify-content:center;margin-top:10px;gap:8px"><button class="btn primary small" data-one="${id}" style="padding:6px 12px">▶ Bu hareketi yap</button>${ytBtn(id)}</div>
     <ol class="steps">${ex.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
     <p class="small" style="margin:8px 0 0;color:var(--warn)">⚠ ${ex.caution}</p></details>`;
 }
 function renderLibrary(){
   liveEl = null;
-  view.innerHTML = `<p class="muted small">Her egzersize dokun: hareketi yapan insan animasyonu, kısa açıklaması ve adımları açılır.</p>` + Object.keys(EX).map(exCard).join("");
+  view.innerHTML = `<p class="muted small">Her egzersize dokun: hareketi yapan insan animasyonu, kısa açıklaması ve adımları açılır. “Bu hareketi yap” ile sadece o hareketi yapabilirsin.</p>` + Object.keys(EX).map(exCard).join("");
+  view.querySelectorAll("[data-one]").forEach(b=>b.onclick=()=>runOne(b.dataset.one));
 }
 
 function streak(){
@@ -612,8 +620,8 @@ function say(text){
 
 /* ---------------- Antrenman yürütücü ---------------- */
 let R=null;
-function buildQueue(level){
-  const items=LEVELS[level].items, q=[];
+function buildQueue(items){
+  const q=[];
   items.forEach((it,ei)=>{
     const ex=EX[it.id], sides=ex.perSide?["Sağ taraf","Sol taraf"]:[null];
     for(let s=1;s<=it.sets;s++){
@@ -638,8 +646,21 @@ function buildQueue(level){
   return q;
 }
 
-function startRun(level){
-  R={level,q:buildQueue(level),i:0,left:0,end:0,paused:false,tick:null,started:Date.now(),lastBeep:null};
+// Bir hareketin dozu: seçili seviyede varsa oradan, yoksa onu içeren ilk seviyeden
+function doseFor(id){
+  const own=LEVELS[S.level].items.find(x=>x.id===id); if(own) return own;
+  for(const l of LEVELS){ const x=l.items.find(y=>y.id===id); if(x) return x; }
+  return {id,sets:2,reps:10,hold:5,sec:30};
+}
+// Tek bir hareketi yap (sıraya bağlı kalmadan)
+function runOne(id){ startRun(S.level,{items:[doseFor(id)],single:true}); }
+function startRun(level,opt={}){
+  const items=opt.items||LEVELS[level].items;
+  R={level,items,single:!!opt.single,q:buildQueue(items),i:0,left:0,end:0,paused:false,tick:null,started:Date.now(),lastBeep:null};
+  if(opt.start>0) R.i=Math.max(0,R.q.findIndex(p=>p.ei===opt.start && !p.next));
+  const pick=document.getElementById("rPick");
+  pick.innerHTML=items.map((it,i)=>`<option value="${i}">${i+1}. ${EX[it.id].name}</option>`).join("");
+  pick.style.display=items.length>1?"":"none";
   document.getElementById("runner").classList.add("show");
   document.body.style.overflow="hidden";
   try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(l=>R&&(R.lock=l)).catch(()=>{}); }catch(e){}
@@ -656,13 +677,19 @@ function stopRun(){
   document.body.style.overflow="";
   render();
 }
-document.getElementById("rClose").onclick=()=>{ if(!R || R.finished || confirm("Antrenmandan çıkılsın mı? (Kaydedilmez)")) stopRun(); };
+document.getElementById("rClose").onclick=()=>{ if(!R || R.finished || R.single || confirm("Antrenmandan çıkılsın mı? (Kaydedilmez)")) stopRun(); };
+// Antrenman sırasında istediğin harekete geç
+document.getElementById("rPick").onchange=e=>{
+  if(!R||R.finished) return;
+  const ei=+e.target.value, j=R.q.findIndex(p=>p.ei===ei && !p.next);
+  if(j>=0){ R.i=j; enterPhase(true); }
+};
 
 function cur(){return R.q[R.i];}
 function enterPhase(announce){
   clearInterval(R.tick);
   const p=cur(); if(!p) return finish();
-  const ex=EX[LEVELS[R.level].items[p.ei].id];
+  const ex=EX[R.items[p.ei].id];
   R.lastBeep=null;
   if(p.dur){ R.left=p.dur; R.end=Date.now()+p.dur*1000; if(!R.paused) R.tick=setInterval(tick,200); }
   if(announce){
@@ -711,9 +738,10 @@ function togglePause(){
 const fmt = s => { s=Math.ceil(s); return s>=60? `${Math.floor(s/60)}:${pad(s%60)}` : String(s); };
 
 function draw(){
-  const p=cur(), it=LEVELS[R.level].items[p.ei], ex=EX[it.id];
-  const exCount=LEVELS[R.level].items.length;
-  document.getElementById("rCount").textContent=`Egzersiz ${p.ei+1}/${exCount}`;
+  const p=cur(), it=R.items[p.ei], ex=EX[it.id];
+  const exCount=R.items.length;
+  document.getElementById("rCount").textContent=R.single?"Tek hareket":`Egzersiz ${p.ei+1}/${exCount}`;
+  document.getElementById("rPick").value=String(p.ei);
   document.getElementById("rBar").style.width=(R.i/R.q.length*100)+"%";
   const isRest=p.kind!=="work";
   let lbl = p.kind==="work" ? (ex.kind==="hold"?"Tut":ex.kind==="time"?"Ger":"Yap") : p.kind==="relax" ? "Gevşe" : p.label;
@@ -751,6 +779,8 @@ function drawTimer(){ const el=document.getElementById("rTimer"); if(el) el.text
 
 function finish(){
   clearInterval(R.tick); R.finished=true;
+  if(R.single){ beep(880,.12); setTimeout(()=>beep(1175,.2),160); toast("Hareket tamamlandı 👍"); stopRun(); return; }
+  document.getElementById("rPick").style.display="none";
   const dur=Math.round((Date.now()-R.started)/1000);
   document.getElementById("rBar").style.width="100%";
   document.getElementById("rCount").textContent="Bitti";
