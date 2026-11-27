@@ -109,6 +109,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .t3{flex:none;display:block}
 img.thumb{object-fit:cover}
 .btn.yt{padding:6px 10px;text-decoration:none;display:inline-block}
+.vidbox{width:100%;max-width:min(520px,52vh);aspect-ratio:4/3;margin:10px auto 0;background:#000;border-radius:12px;overflow:hidden}
+.vidbox video{width:100%;height:100%;object-fit:contain;display:block}
+.rbody .vidbox{margin:0 auto 12px}
+.mswitch{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.rbody .mswitch{margin:0 0 8px}
+.mswitch button{font:inherit;font-size:.85rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.mswitch button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .rpick{flex:1;min-width:0;margin:0 10px;font:inherit;font-size:.9rem;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
 .exlist li.pick{cursor:pointer;align-items:center}
 .exlist li.pick:hover{background:var(--accent-soft)}
@@ -368,6 +375,34 @@ function hydrate(root=document){
   root.querySelectorAll(".stage3d[data-ex]").forEach(el=> el.dataset.live ? liveIn(el) : (el.querySelector("canvas")||stillIn(el)));
 }
 addEventListener("anim3d-ready", ()=>hydrate());
+
+/* ---------------- Gerçek videolar (videolar/ klasöründen) ----------------
+   Klasör yoksa (ör. GitHub sitesi) sadece manken gösterilir. */
+let VIDOK = location.protocol==="file:";
+const useVideo = () => VIDOK && S.media!=="3d";
+const vidSrc = id => `videolar/${id}.mp4`;
+function mediaSwitch(){
+  if(!VIDOK) return "";
+  const v=useVideo();
+  return `<div class="mswitch"><button data-media="video" class="${v?"on":""}">🎥 Video</button><button data-media="3d" class="${v?"":"on"}">🧍 Manken</button></div>`;
+}
+function media(id, live=false){
+  if(!useVideo()) return stage(id, live);
+  return `<div class="vidbox"><video src="${vidSrc(id)}" ${live?"autoplay":""} muted loop playsinline controls preload="metadata"></video></div>`;
+}
+function mediaInner(id, live){ return mediaSwitch() + media(id, live); }
+document.addEventListener("click", e=>{
+  const b=e.target.closest("[data-media]"); if(!b) return;
+  e.preventDefault(); S.media=b.dataset.media; save();
+  if(R && !R.finished){ R.vidEx=null; draw(); }
+  document.querySelectorAll("#view .mwrap").forEach(w=>{
+    w.innerHTML=mediaInner(w.dataset.ex,false); hydrate(w);
+    const st=w.querySelector(".stage3d"); if(st && w.closest("details")?.open) liveIn(st);
+  });
+});
+if(!VIDOK && location.protocol.startsWith("http")){
+  fetch(vidSrc("neck_mob"),{method:"HEAD"}).then(r=>{ if(r.ok){ VIDOK=true; render(); if(R&&!R.finished){ R.vidEx=null; draw(); } } }).catch(()=>{});
+}
 document.addEventListener("toggle", e=>{
   const d=e.target; if(!(d instanceof HTMLDetailsElement)) return;
   const st=d.querySelector(".stage3d"); if(!st) return;
@@ -509,7 +544,7 @@ function exCard(id){
   return `<details class="card"><summary>${ex.name}</summary>
     <div style="margin-top:6px"><span class="tag">${ex.target}</span>${lv.map(n=>`<span class="tag" style="background:var(--rest-soft);color:var(--rest)">${n}</span>`).join("")}</div>
     <p style="margin:10px 0 0"><b>Kısaca:</b> ${SHORT[id]}</p>
-    ${stage(id)}
+    <div class="mwrap" data-ex="${id}">${mediaInner(id,false)}</div>
     <div class="row" style="justify-content:center;margin-top:10px;gap:8px"><button class="btn primary small" data-one="${id}" style="padding:6px 12px">▶ Bu hareketi yap</button>${ytBtn(id)}</div>
     <ol class="steps">${ex.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
     <p class="small" style="margin:8px 0 0;color:var(--warn)">⚠ ${ex.caution}</p></details>`;
@@ -749,7 +784,7 @@ function draw(){
   const center = p.dur
     ? `<div class="timer" id="rTimer">${fmt(R.left)}</div>${R.paused?`<div class="muted">Duraklatıldı</div>`:""}`
     : `<div class="reps">${p.reps} tekrar</div><div class="muted small">Yavaş ve kontrollü yap, bitince “Tamamladım”a bas.</div>`;
-  if(R.vidEx!==it.id){ R.vidEx=it.id; const v=document.getElementById("rVid"); v.innerHTML=stage(it.id,true); hydrate(v); }
+  if(R.vidEx!==it.id){ R.vidEx=it.id; const v=document.getElementById("rVid"); v.innerHTML=mediaInner(it.id,true); hydrate(v); }
   document.getElementById("rMain").innerHTML = `
     <div class="phase ${isRest?"rest":""}">
       <div class="lbl">${lbl}</div>
