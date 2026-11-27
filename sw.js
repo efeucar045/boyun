@@ -1,5 +1,5 @@
-﻿// Boyun DuruÅŸ ProgramÄ± - internetsiz Ã§alÄ±ÅŸma iÃ§in Ã¶nbellek
-// Uygulama gÃ¼ncellendiÄŸinde VERSION deÄŸerini artÄ±r.
+﻿// Boyun Duruş Programı - internetsiz çalışma için önbellek
+// Uygulama güncellendiğinde VERSION değerini artır.
 const VERSION = "boyun-v3";
 const CDN = "https://cdn.jsdelivr.net/npm/three@0.160.0/";
 const FILES = [
@@ -20,12 +20,12 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 
-// Sayfa: Ã¶nce internetten dene (gÃ¼ncel kalsÄ±n), yoksa Ã¶nbellekten.
-// DiÄŸer dosyalar: Ã¶nce Ã¶nbellek, yoksa internetten alÄ±p sakla.
+// Sayfa: önce internetten dene (güncel kalsın), yoksa önbellekten.
+// Diğer dosyalar: önce önbellek, yoksa internetten alıp sakla.
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
-  if (req.url.includes("/videolar/")) return; // videolar doÄŸrudan internetten
+  if (req.url.includes("/videolar/")) return; // videolar doğrudan internetten
   if (req.mode === "navigate") {
     e.respondWith(fetch(req).then(r => {
       const copy = r.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); return r;
