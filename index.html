@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boyun Duruş Programı</title>
+<meta name="theme-color" content="#2f7d6d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Boyun">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --text:#1c2230; --muted:#6a7385; --line:#e3e6ec;
+  --accent:#2f7d6d; --accent-soft:#e2f1ed; --warn:#b5462f; --warn-soft:#fbe9e5; --rest:#4a6fb5; --rest-soft:#e6edf9;
+  --shadow:0 1px 3px rgba(20,30,50,.08);
+  --skin:#e8b690; --skin-d:#c58b66; --shirt:#3f6fa6; --pants:#3a424f; --hair:#4a3327; --shoe:#23262b;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12151b; --card:#1b2029; --text:#e8ebf1; --muted:#9aa3b5; --line:#2a313d;
+    --accent:#5cc0a8; --accent-soft:#1d3530; --warn:#f08a72; --warn-soft:#3a221d; --rest:#86a6e8; --rest-soft:#1f2a40;
+    --shadow:none;
+    --skin:#dcaa84; --skin-d:#b07a58; --shirt:#4f86c6; --pants:#5d6878; --hair:#7a5540; --shoe:#8a919c;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+header h1{font-size:1.4rem;margin:8px 0 2px}
+header p{margin:0 0 16px;color:var(--muted);font-size:.92rem}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:190px;background:none;border:0;color:var(--muted);padding:10px 4px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+nav button.on{color:var(--accent);font-weight:600}
+nav button span{display:block;font-size:1.25rem;line-height:1.2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+h2{font-size:1.1rem;margin:0 0 10px}
+h3{font-size:1rem;margin:0 0 6px}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media (prefers-color-scheme: dark){.btn.primary{color:#0e1a17}}
+.btn.big{padding:14px 22px;font-size:1.05rem;width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.levels button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 6px;font:inherit;cursor:pointer;text-align:center}
+.levels button b{display:block;font-size:.95rem}
+.levels button small{color:var(--muted);font-size:.78rem}
+.levels button.on{border-color:var(--accent);background:var(--accent-soft)}
+.exlist{list-style:none;margin:0;padding:0}
+.exlist li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.exlist li:first-child{border-top:0}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.dose{color:var(--muted);font-size:.86rem}
+.tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:4px}
+.notice{background:var(--warn-soft);border-color:transparent;color:var(--text)}
+.notice b{color:var(--warn)}
+details summary{cursor:pointer;font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";float:right;color:var(--muted)}
+details[open] summary::after{content:"–"}
+ol.steps{margin:8px 0 0;padding-left:20px}
+ol.steps li{margin:3px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.5rem}
+.stat span{font-size:.78rem;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:340px}
+.cal div.hd{aspect-ratio:auto;background:none}
+.cal div{aspect-ratio:1;border-radius:6px;background:var(--line);font-size:.7rem;display:grid;place-items:center;color:var(--muted)}
+.cal div.done{background:var(--accent);color:#fff}
+.cal div.today{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input[type=range]{font:inherit}
+select{padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
+.switch input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* runner */
+#runner{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#runner.show{display:block}
+.rtop{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;max-width:760px;margin:0 auto}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 16px;max-width:728px}
+@media (min-width:760px){.bar{margin:0 auto}}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.rbody{max-width:760px;margin:0 auto;padding:16px}
+.phase{text-align:center;padding:22px 16px;border-radius:18px;background:var(--accent-soft);margin-bottom:14px}
+.phase.rest{background:var(--rest-soft)}
+.phase .lbl{font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.82rem;color:var(--accent)}
+.phase.rest .lbl{color:var(--rest)}
+.phase .exname{font-size:1.35rem;font-weight:700;margin:6px 0 2px}
+.phase .meta{color:var(--muted);font-size:.92rem}
+.timer{font-size:4.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;margin:12px 0 4px}
+.reps{font-size:2.4rem;font-weight:800;margin:14px 0 4px}
+.ctrls{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-bottom:14px}
+.done-screen{text-align:center}
+.painval{font-size:2.6rem;font-weight:800;color:var(--accent)}
+.spark{width:100%;height:90px}
+.stage3d{position:relative;width:100%;max-width:min(520px,52vh);aspect-ratio:4/3;margin:10px auto 0;background:var(--bg);border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.stage3d img{width:100%;height:100%;object-fit:cover;display:block}
+.stage3d .fig{max-width:100%}
+.rbody .stage3d{margin:0 auto 12px}
+.t3{flex:none;display:block}
+img.thumb{object-fit:cover}
+.btn.yt{padding:6px 10px;text-decoration:none;display:inline-block}
+.fig{display:block;width:100%;max-width:280px;height:auto;margin:0 auto}
+.figbox{background:var(--bg);border-radius:12px;padding:8px;margin-top:10px}
+.phase .fig{max-width:240px;margin-top:6px}
+.thumb{flex:none;width:64px;height:48px;background:var(--bg);border-radius:8px}
+svg .sk,svg .tor,svg .leg,svg .shoe{fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .sk{stroke:var(--skin);stroke-width:8}
+svg .tor{stroke:var(--shirt);stroke-width:18}
+svg .leg{stroke:var(--pants);stroke-width:12}
+svg .shoe{stroke:var(--shoe);stroke-width:7}
+svg .shirtF{fill:var(--shirt)} svg .skF{fill:var(--skin)} svg .skD{fill:var(--skin-d)} svg .hairF{fill:var(--hair)}
+svg .mouth{stroke:var(--skin-d);stroke-width:1.6;fill:none;stroke-linecap:round}
+svg .hl{fill:var(--accent);opacity:.75}
+.fig .g,.thumb .g{stroke:var(--muted);stroke-width:3;fill:none;opacity:.6}
+.fig .f,.thumb .f{fill:var(--text)}
+.fig .a,.thumb .a{stroke:var(--accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .tw,.thumb .tw{fill:var(--muted);opacity:.45}
+.fig .wl,.thumb .wl{fill:var(--line);opacity:.6}
+.fig .lb{fill:var(--muted);font-size:9px;text-anchor:middle}
+.thumb .lb{display:none}
+.fig .lt,.thumb .lt{fill:var(--accent);font-size:26px;font-weight:800;text-anchor:middle}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;max-width:calc(100% - 32px);font-size:.92rem;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Boyun Duruş Programı</h1>
+    <p>Evde, ekipmansız (duvar, kapı aralığı ve bir havlu yeterli). Günde ~12–20 dakika.</p>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav>
+  <button data-tab="today" class="on"><span>▶</span>Bugün</button>
+  <button data-tab="library"><span>☰</span>Egzersizler</button>
+  <button data-tab="progress"><span>📈</span>İlerleme</button>
+  <button data-tab="tips"><span>ℹ</span>İpuçları</button>
+</nav>
+
+<div id="runner">
+  <div class="rtop">
+    <button class="btn" id="rClose">✕ Çık</button>
+    <span class="muted small" id="rCount"></span>
+  </div>
+  <div class="bar"><i id="rBar"></i></div>
+  <div class="rbody" id="rBody"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- Egzersiz kütüphanesi ---------------- */
+const EX = {
+  neck_mob:{name:"Boyun Isınma: Yavaş Hareketler",kind:"reps",target:"Mobilite / ısınma",
+    steps:["Dik otur, omuzlarını gevşet.","Başını yavaşça sağa, sonra sola çevir (ağrısız sınırda).","Kulağını omzuna doğru yavaşça sağa ve sola yatır.","Çeneni göğsüne doğru indir, sonra karşıya dön.","Her yön için belirtilen sayıda, yavaş ve kontrollü yap."],
+    caution:"Başını tam daire çizerek çevirme. Baş dönmesi olursa dur."},
+  chin_tuck:{name:"Çene İçeri Çekme (Chin Tuck)",kind:"hold",target:"Derin boyun kasları / ileri baş duruşu",
+    steps:["Dik otur ya da ayakta dur, gözlerin karşıya baksın.","Başını eğmeden, çeneni yere paralel şekilde düz geriye kaydır (\"çift çene\" yap).","Ensende hafif bir gerilme hissetmelisin.","Belirtilen süre tut, sonra yavaşça bırak."],
+    caution:"Başını aşağı eğme; hareket öne-arkaya kaymadır."},
+  wall_tuck:{name:"Duvarda Çene Çekme",kind:"hold",target:"Derin boyun kasları / duruş farkındalığı",
+    steps:["Sırtın duvara dönük, topukların duvardan 5–10 cm uzakta dur.","Kalça, kürek kemikleri ve başın arkası duvara yakın olsun.","Çeneni içeri çekerek başının arkasını hafifçe duvara bastır.","Tut, sonra gevşe."],
+    caution:"Başın duvara değmiyorsa zorlama; çeneyi içeri çekerek yaklaştır."},
+  supine_lift:{name:"Sırtüstü Baş Kaldırma (Derin Boyun Fleksörü)",kind:"hold",target:"Derin boyun fleksörleri – boyun eğrisini destekler",
+    steps:["Sırtüstü yat, dizlerin bükülü, ayakların yerde.","Önce çeneni içeri çek (çift çene).","Çene içerideyken başını yerden sadece 2–3 cm kaldır.","Tut, sonra başını yavaşça yere bırak."],
+    caution:"Çene öne kaçarsa ya da boynun titrerse süreyi kısalt. Ön boyunda yanma hissi normal, ağrı değil."},
+  prone_tuck:{name:"Yüzüstü Baş Kaldırma (Çene İçeride)",kind:"hold",target:"Ense kasları / boyun ekstansörleri",
+    steps:["Yüzüstü yat, alnını katlanmış bir havlunun üzerine koy.","Çeneni hafifçe içeri çek.","Bakışın yere dönükken başını havludan 2–3 cm kaldır.","Tut, sonra yavaşça bırak."],
+    caution:"Başını geriye atma, yüzün yere bakmaya devam etsin."},
+  iso_neck:{name:"İzometrik Boyun (4 Yön)",kind:"hold",target:"Boyun kas dayanıklılığı",
+    steps:["Dik otur. Avucunu alnına koy.","Başını ileri itmeye çalış ama elinle engelle; baş hareket etmesin (%30 güç).","Sırayla: ön → arka (eller başın arkasında) → sağ → sol.","Her tekrar bir yön; 4 yönü 2 tur tamamla."],
+    caution:"Tam güç kullanma; nefesini tutma."},
+  upper_trap:{name:"Üst Trapez Germe",kind:"time",perSide:true,target:"Boyun yanı / omuz üstü",
+    steps:["Otur, germe yapacağın taraftaki elinle sandalyenin altını tut.","Diğer elini başının üstünden karşı kulağına koy.","Kulağını karşı omzuna doğru yavaşça yatır.","Hafif gerilmeyi hissettiğin yerde tut, zıplatma."],
+    caution:"Elinle sadece hafif destek ver, çekme."},
+  levator:{name:"Levator Skapula Germe",kind:"time",perSide:true,target:"Ense / kürek kemiği üstü",
+    steps:["Otur, germe tarafındaki elinle sandalyeyi tut.","Başını karşı tarafa 45° çevir, burnunu karşı koltuk altına doğru indir.","Diğer elinle başının arkasına hafif ağırlık ver.","Tut ve nefes al-ver."],
+    caution:"Kola uyuşma yayılırsa hemen bırak."},
+  doorway:{name:"Kapı Aralığında Göğüs Germe",kind:"time",target:"Göğüs kasları / yuvarlak omuz",
+    steps:["Kapı aralığında dur, dirseklerini omuz hizasında 90° bük.","Ön kollarını kapı kasalarına yasla.","Bir adım öne geçerek göğsünü açılmaya bırak.","Belin çukurlaşmasın, karın hafif sıkı."],
+    caution:"Omuzun önünde batma olursa kolları biraz aşağı indir."},
+  scap_squeeze:{name:"Kürek Kemiği Sıkıştırma",kind:"hold",target:"Orta sırt / yuvarlak omuz",
+    steps:["Dik otur, kollar yanlarda.","Kürek kemiklerini geriye ve hafif aşağı doğru birbirine yaklaştır.","Omuzlarını kulaklarına doğru kaldırma.","Tut, gevşe."],
+    caution:"Boynu gergin tutma; hareket kürek kemiklerinden gelsin."},
+  wall_angel:{name:"Duvar Meleği",kind:"reps",target:"Orta sırt / omuz duruşu",
+    steps:["Sırtın duvarda, topuklar biraz önde, çene içeride dur.","Kollarını \"kale direği\" gibi aç (dirsekler 90°), elleri duvara yasla.","Kollarını duvarla temasını koruyarak yukarı kaydır.","Yavaşça başlangıca indir."],
+    caution:"Bel duvardan kalkıyorsa hareket aralığını küçült."},
+  towel_ext:{name:"Havlu Üzerinde Sırt Açma",kind:"hold",target:"Torakal (sırt) ekstansiyon",
+    steps:["Bir havluyu rulo yap, kürek kemiklerinin hizasına gelecek şekilde yere koy.","Üzerine sırtüstü uzan, ellerinle başının arkasını destekle.","Göğsünü tavana açarak üst sırtını havlunun üzerinden geriye esnet.","Tut, sonra başlangıca dön. İstersen havluyu biraz kaydırıp tekrarla."],
+    caution:"Başı geriye düşürme, eller destek olsun. Bel bölgesine koyma."},
+  prone_ytw:{name:"Yüzüstü Y-T-W",kind:"reps",target:"Orta ve alt trapez / kürek kemiği kontrolü",
+    steps:["Yüzüstü yat, alnın havluda, çene hafif içeride.","Y: Kolları baş üstünde Y şeklinde aç, başparmaklar yukarı, kolları yerden kaldır.","T: Kolları yana aç, kaldır.","W: Dirsekleri bük, kürek kemiklerini sıkarak kaldır.","Her harf = 1 tekrar setinin bir parçası (Y+T+W = 1 tur)."],
+    caution:"Başını kaldırma, hareket sırttan gelsin."},
+  cat_cow:{name:"Kedi – Deve",kind:"reps",target:"Omurga mobilitesi",
+    steps:["Dört ayak pozisyonuna gel; eller omuz, dizler kalça altında.","Nefes alırken göğsü öne aç, bakış hafif ileri (deve).","Nefes verirken sırtı tavana yuvarla, çene göğse (kedi).","Yavaş ve ritmik devam et."],
+    caution:"Boynu geriye fazla atma."},
+};
+
+/* ---------------- Animasyonlar (SVG + SMIL) ---------------- */
+function anv(tag,attr,vals,dur,extra=""){
+  const n=vals.length, kt=vals.map((_,i)=>(i/(n-1)).toFixed(3)).join(";"), ks=Array(n-1).fill(".45 0 .25 1").join(";");
+  return `<${tag} attributeName="${attr}" ${extra} values="${vals.join(";")}" keyTimes="${kt}" calcMode="spline" keySplines="${ks}" dur="${dur}s" repeatCount="indefinite"/>`;
+}
+const rot=(v,cx,cy,d=4)=>anv("animateTransform","transform",v.map(a=>`${a} ${cx} ${cy}`),d,'type="rotate"');
+const tr=(v,d=4)=>anv("animateTransform","transform",v,d,'type="translate"');
+const am=(attr,v,d=4)=>anv("animate",attr,v,d);
+const HOLD=(a,b)=>[a,b,b,a];
+const pulse=(d=4)=>am("opacity",[.15,1,1,.15],d);
+function arr(x1,y1,x2,y2,anim=pulse()){
+  const a=Math.atan2(y2-y1,x2-x1),L=6,p=d=>`${(x2-L*Math.cos(a+d)).toFixed(1)} ${(y2-L*Math.sin(a+d)).toFixed(1)}`;
+  return `<path class="a" d="M${x1} ${y1} L${x2} ${y2} M${p(.55)} L${x2} ${y2} L${p(-.55)}">${anim}</path>`;
+}
+const FLOOR=`<path class="g" d="M15 135 H185"/>`;
+/* yandan baş (sağa bakar) */
+const headSide=(cx,cy)=>`<circle class="skF" cx="${cx+12}" cy="${cy+1}" r="3.2"/><circle class="skF" cx="${cx}" cy="${cy}" r="13"/>
+  <path class="hairF" d="M${cx-13} ${cy+3} A13 13 0 0 1 ${cx+11} ${cy-7} Q${cx+1} ${cy-9} ${cx-3} ${cy+1} Q${cx-7} ${cy+6} ${cx-13} ${cy+3} Z"/>
+  <circle class="skD" cx="${cx-1}" cy="${cy+2}" r="2.6"/><circle class="f" cx="${cx+7}" cy="${cy-2}" r="1.6"/>`;
+/* önden baş + boyun */
+const headFront=(eyesDx=0,dy=0)=>`<g transform="translate(0 ${dy})"><path class="sk" d="M100 58 V48"/>
+  <circle class="skD" cx="87" cy="39" r="2.8"/><circle class="skD" cx="113" cy="39" r="2.8"/>
+  <circle class="skF" cx="100" cy="38" r="13"/>
+  <path class="hairF" d="M87 37 A13 13 0 0 1 113 37 Q109 28 100 29 Q91 28 87 37 Z"/>
+  <circle class="f" cx="${95+eyesDx}" cy="38" r="1.6"/><circle class="f" cx="${105+eyesDx}" cy="38" r="1.6"/>
+  <path class="mouth" d="M${97+eyesDx} 44 q3 2 6 0"/></g>`;
+/* arkadan baş */
+const headBack=(cx,cy)=>`<circle class="skD" cx="${cx-13}" cy="${cy+1}" r="2.8"/><circle class="skD" cx="${cx+13}" cy="${cy+1}" r="2.8"/>
+  <circle class="skF" cx="${cx}" cy="${cy}" r="13"/><path class="hairF" d="M${cx-13} ${cy} A13 13 0 0 1 ${cx+13} ${cy} L${cx+12} ${cy+6} Q${cx} ${cy+10} ${cx-12} ${cy+6} Z"/>`;
+const lyingHead=(cx,cy,deg)=>`<g transform="rotate(${deg} ${cx} ${cy})">${headSide(cx,cy)}</g>`;
+const SEAT_SIDE=`<path class="g" d="M66 60 V135 M66 104 H124 M120 104 V135"/>
+  <path class="leg" d="M92 101 H127 L129 129"/><path class="shoe" d="M128 132 h10"/><path class="tor" d="M91 68 V97"/>`;
+const SEAT_FRONT=`<path class="g" d="M70 104 H130"/><path class="leg" d="M90 100 L88 129 M110 100 L112 129"/><path class="shoe" d="M83 132 h8 M109 132 h8"/>
+  <path class="shirtF" d="M80 57 Q100 53 120 57 L117 103 H83 Z"/>`;
+const LYING_LEGS=`<path class="leg" d="M128 126 L148 100 L164 127"/><path class="shoe" d="M164 130 h11"/>`;
+
+const FIG={
+  neck_mob:()=>`${FLOOR}${SEAT_FRONT}<path class="sk" d="M78 62 L72 98 M122 62 L128 98"/>
+    <g>${rot([0,-25,-25,0,25,25,0],100,58,7)}${headFront()}</g>`,
+  chin_tuck:()=>`${FLOOR}${SEAT_SIDE}
+    <line class="sk" x1="91" y1="62" x2="95" y2="52">${am("x2",HOLD(95,88))}</line>
+    <g>${tr(HOLD("0 0","-7 0"))}${headSide(96,42)}</g>
+    <path class="sk" d="M92 68 L100 88 L118 92"/>${arr(140,42,124,42)}`,
+  wall_tuck:()=>`<path class="g" d="M62 8 V135"/>${FLOOR}<path class="leg" d="M85 96 L86 130"/><path class="shoe" d="M86 132 h10"/>
+    <path class="tor" d="M84 92 L79 66"/>
+    <line class="sk" x1="78" y1="60" x2="84" y2="52">${am("x2",HOLD(84,77))}</line>
+    <g>${tr(HOLD("0 0","-8 0"))}${headSide(86,40)}</g>
+    <path class="sk" d="M80 68 L88 94"/>${arr(132,40,116,40)}`,
+  supine_lift:()=>`${FLOOR}${LYING_LEGS}<path class="tor" d="M76 126 H124"/><path class="sk" d="M80 130 L114 132"/>
+    <g>${rot(HOLD(0,16),70,124)}<path class="sk" d="M62 123 L72 125"/>${lyingHead(54,121,-90)}</g>
+    ${arr(30,112,30,96)}`,
+  prone_tuck:()=>`${FLOOR}<rect x="34" y="129" width="32" height="6" rx="3" class="tw"/>
+    <path class="leg" d="M128 126 L178 130"/><path class="shoe" d="M182 125 v9"/>
+    <path class="tor" d="M76 126 H124"/><path class="sk" d="M80 130 L114 132"/>
+    <g>${rot(HOLD(0,14),70,124)}<path class="sk" d="M62 121 L72 125"/>${lyingHead(54,116,90)}</g>
+    ${arr(28,114,28,98)}`,
+  iso_neck:()=>`${FLOOR}${SEAT_SIDE}<line class="sk" x1="91" y1="62" x2="95" y2="52"/>${headSide(96,42)}
+    <path class="sk" d="M92 68 L118 66 L117 44"/><circle class="skF" cx="116" cy="39" r="5"/>
+    ${arr(142,39,126,39)}${arr(64,39,78,39)}`,
+  upper_trap:()=>`${FLOOR}${SEAT_FRONT}<path class="sk" d="M118 62 L124 102"/>
+    <g>${rot(HOLD(0,-28),100,58)}${headFront()}</g>
+    <path class="sk" d="M82 60 L74 18 L108 30">${am("d",HOLD("M82 60 L74 18 L108 30","M82 60 L66 26 L96 28"))}</path>
+    <path class="a" d="M106 54 Q114 53 121 59">${pulse()}</path>`,
+  levator:()=>`${FLOOR}${SEAT_FRONT}<path class="sk" d="M118 62 L124 102"/>
+    <g>${rot(HOLD(0,-22),100,58)}<g>${tr(HOLD("0 0","0 4"))}${headFront(-4)}</g></g>
+    <path class="sk" d="M82 60 L72 22 L100 26">${am("d",HOLD("M82 60 L72 22 L100 26","M82 60 L68 32 L90 34"))}</path>
+    <path class="a" d="M105 56 Q113 50 118 58">${pulse()}</path>`,
+  doorway:()=>`<path class="g" style="stroke-width:9;opacity:.8" d="M10 58 H60 M140 58 H190"/>
+    <path class="sk" d="M60 58 L82 62 M118 62 L140 58">${am("d",HOLD("M60 58 L82 62 M118 62 L140 58","M60 58 L82 84 M118 84 L140 58"))}</path>
+    <g>${tr(HOLD("0 0","0 22"))}<ellipse class="shirtF" cx="100" cy="63" rx="22" ry="10"/><circle class="skF" cx="100" cy="72" r="3"/><circle class="hairF" cx="100" cy="62" r="10"/></g>
+    ${arr(100,106,100,124)}<text x="100" y="146" class="lb">üstten görünüm</text><text x="35" y="48" class="lb">kapı</text><text x="165" y="48" class="lb">kapı</text>`,
+  scap_squeeze:()=>`<path class="leg" d="M90 112 L89 136 M110 112 L111 136"/>
+    <path class="shirtF" d="M78 52 Q100 47 122 52 L118 114 H82 Z"/>
+    <path class="sk" d="M76 58 L68 88 L64 108">${am("d",HOLD("M76 58 L68 88 L64 108","M76 58 L72 90 L76 106"))}</path>
+    <path class="sk" d="M124 58 L132 88 L136 108">${am("d",HOLD("M124 58 L132 88 L136 108","M124 58 L128 90 L124 106"))}</path><path class="g" d="M100 52 V112" style="stroke-dasharray:3 4"/>
+    <path class="hl" d="M86 60 L95 64 L91 85 Z">${tr(HOLD("0 0","5 0"))}</path>
+    <path class="hl" d="M114 60 L105 64 L109 85 Z">${tr(HOLD("0 0","-5 0"))}</path>
+    <path class="sk" d="M100 44 V52"/>${headBack(100,32)}
+    ${arr(54,74,66,74)}${arr(146,74,134,74)}`,
+  wall_angel:()=>`<rect x="40" y="0" width="120" height="135" rx="4" class="wl"/>${FLOOR}
+    <path class="leg" d="M93 100 L90 129 M107 100 L110 129"/><path class="shoe" d="M84 132 h8 M108 132 h8"/>
+    <path class="shirtF" d="M84 55 Q100 51 116 55 L113 103 H87 Z"/>${headFront(0,2)}
+    <path class="sk" d="M86 58 L60 58 L60 32">${am("d",HOLD("M86 58 L60 58 L60 32","M86 58 L70 30 L74 8"),5)}</path>
+    <path class="sk" d="M114 58 L140 58 L140 32">${am("d",HOLD("M114 58 L140 58 L140 32","M114 58 L130 30 L126 8"),5)}</path>`,
+  towel_ext:()=>`${FLOOR}<circle cx="90" cy="129" r="6" class="tw"/>${LYING_LEGS}<path class="tor" d="M94 121 L124 125"/>
+    <g>${rot(HOLD(0,-12),90,121)}<path class="tor" d="M90 120 L70 112"/><path class="sk" d="M68 108 L60 92 L46 96"/>${lyingHead(50,102,-90)}</g>`,
+  prone_ytw:()=>{
+    const L={Y:"M86 56 L72 36 L60 16",T:"M86 56 L64 56 L42 56",W:"M86 56 L72 70 L58 50"};
+    const Rr={Y:"M114 56 L128 36 L140 16",T:"M114 56 L136 56 L158 56",W:"M114 56 L128 70 L142 50"};
+    const seq=["Y","Y","T","T","W","W","Y"], D=7.5;
+    const letter=(c,v)=>`<text x="176" y="34" class="lt" opacity="0">${c}${am("opacity",v,D)}</text>`;
+    return `<rect x="28" y="6" width="144" height="134" rx="6" class="wl"/>
+      <path class="leg" d="M94 102 L92 138 M106 102 L108 138"/>
+      <path class="sk" d="${L.Y}">${am("d",seq.map(s=>L[s]),D)}</path>
+      <path class="sk" d="${Rr.Y}">${am("d",seq.map(s=>Rr[s]),D)}</path>
+      <path class="shirtF" d="M84 52 Q100 48 116 52 L112 106 H88 Z"/>
+      <circle class="skD" cx="88" cy="40" r="2.6"/><circle class="skD" cx="112" cy="40" r="2.6"/><circle class="hairF" cx="100" cy="40" r="12"/>
+      ${letter("Y",[1,1,0,0,0,0,1])}${letter("T",[0,0,1,1,0,0,0])}${letter("W",[0,0,0,0,1,1,0])}
+      <text x="100" y="148" class="lb">üstten görünüm (yüzüstü)</text>`;
+  },
+  cat_cow:()=>{
+    const cow="M74 88 Q105 110 136 88", cat="M74 88 Q105 56 136 88", D=6;
+    const nk=["M136 86 L148 76","M136 86 L148 76","M136 86 L146 98","M136 86 L146 98","M136 86 L148 76"];
+    return `${FLOOR}<path class="leg" d="M72 88 L70 128 L46 130"/>
+      <path class="tor" d="${cow}">${am("d",[cow,cow,cat,cat,cow],D)}</path>
+      <path class="sk" d="${nk[0]}">${am("d",nk,D)}</path>
+      <g>${anv("animateTransform","transform",["154 66","154 66","150 108","150 108","154 66"],D,'type="translate"')}
+        <g>${anv("animateTransform","transform",["-20 0 0","-20 0 0","80 0 0","80 0 0","-20 0 0"],D,'type="rotate"')}${headSide(0,0)}</g></g>
+      <path class="sk" d="M138 88 L140 128"/><circle class="skF" cx="142" cy="130" r="4.5"/>`;
+  },
+};
+const SHORT={neck_mob:"Başını yavaşça sağa-sola çevir, sonra kulağını omzuna doğru yatır.",
+  chin_tuck:"Başını eğmeden çeneni düz geriye it (çift çene yap) ve bekle.",
+  wall_tuck:"Sırtın duvarda; çeneni içeri çekip başının arkasını duvara bastır.",
+  supine_lift:"Sırtüstü yat, çeneni içeri çek, başını yerden 2–3 cm kaldır ve bekle.",
+  prone_tuck:"Yüzüstü yat; yüzün yere bakarken başını biraz kaldır ve bekle.",
+  iso_neck:"Elinle başını it ama başın kımıldamasın. Ön, arka, sağ, sol.",
+  upper_trap:"Kulağını omzuna yaklaştır, elinle hafifçe destekle, bekle.",
+  levator:"Burnunu koltuk altına doğru indir, ensende gerilmeyi hisset.",
+  doorway:"Kolların kapı kasasında (ya da duvar köşesinde), bir adım öne geç; göğsün açılsın.",
+  scap_squeeze:"Kürek kemiklerini arkada birbirine yaklaştır ve bekle.",
+  wall_angel:"Sırtın ve kolların duvarda; kollarını yukarı-aşağı kaydır.",
+  towel_ext:"Rulo havlu sırtının üst kısmının altında; geriye doğru açıl.",
+  prone_ytw:"Yüzüstü yat; kollarını Y, T ve W şeklinde yerden kaldır.",
+  cat_cow:"Dört ayakta; sırtını bir yukarı yuvarla, bir aşağı çukurlaştır."};
+/* Gerçek egzersiz videoları (YouTube'da açılır) */
+const VID={neck_mob:"8Oj4BTsd3No",chin_tuck:"kLdTB1Sf5XY",wall_tuck:"BTSJe3pQlrE",supine_lift:"RGhysB5o9Ok",prone_tuck:"OW-OPuUcVwU",
+  iso_neck:"Jm1B-ejV2Yg",upper_trap:"wsfiuoQasXg",levator:"pzlboKfjLUk",doorway:"pJq2nEl6nMQ",scap_squeeze:"sWcAQy9scy0",
+  wall_angel:"h2bAiFYZ4Hk",towel_ext:"Jx6z6OWbD9Y",prone_ytw:"QdGTI4Lshg4",cat_cow:"xtZ7OXLCwSg"};
+const ytBtn=id=>`<a class="btn small yt" href="https://www.youtube.com/watch?v=${VID[id]}" target="_blank" rel="noopener">▶ YouTube'da izle</a>`;
+const fig=(id,cls="fig")=>`<svg class="${cls}" viewBox="0 0 200 150" role="img" aria-label="${EX[id].name} animasyonu">${FIG[id]()}</svg>`;
+
+/* ---------------- 3B insan animasyonu ----------------
+   3B model yüklenene kadar (ya da internet yoksa) çizim gösterilir. */
+const has3D = () => !!(window.Anim3D && window.Anim3D.ok);
+let liveEl = null;                       // canlı animasyonun oynadığı kutu (aynı anda bir tane)
+const stage = (id, live=false) => `<div class="stage3d" data-ex="${id}"${live?' data-live="1"':""} aria-label="${EX[id].name} animasyonu">${fig(id)}</div>`;
+const thumb = id => `<span class="t3" data-ex="${id}">${fig(id,"thumb")}</span>`;
+function stillIn(el){
+  if(!has3D() || !el) return;
+  const src = Anim3D.thumb(el.dataset.ex, 320, 240);
+  if(src) el.innerHTML = `<img src="${src}" alt="${EX[el.dataset.ex].name}">`;
+}
+function liveIn(el){
+  if(!has3D() || !el) return;
+  if(liveEl && liveEl!==el && liveEl.isConnected) stillIn(liveEl);
+  el.innerHTML = ""; liveEl = el;
+  Anim3D.mount(el, el.dataset.ex);
+}
+function hydrate(root=document){
+  if(!has3D()) return;
+  root.querySelectorAll(".t3[data-ex]").forEach(el=>{
+    const src = Anim3D.thumb(el.dataset.ex, 320, 240);
+    if(src) el.innerHTML = `<img class="thumb" src="${src}" alt="">`;
+  });
+  root.querySelectorAll(".stage3d[data-ex]").forEach(el=> el.dataset.live ? liveIn(el) : (el.querySelector("canvas")||stillIn(el)));
+}
+addEventListener("anim3d-ready", ()=>hydrate());
+document.addEventListener("toggle", e=>{
+  const d=e.target; if(!(d instanceof HTMLDetailsElement)) return;
+  const st=d.querySelector(".stage3d"); if(!st) return;
+  if(d.open) liveIn(st); else if(liveEl===st){ stillIn(st); liveEl=null; }
+}, true);
+addEventListener("resize", ()=>{ if(liveEl && liveEl.isConnected && has3D()) Anim3D.mount(liveEl, liveEl.dataset.ex); });
+
+/* ---------------- Seviye programları ---------------- */
+const LEVELS = [
+  {name:"Başlangıç",weeks:"1–2. hafta",items:[
+    {id:"neck_mob",sets:1,reps:5},
+    {id:"chin_tuck",sets:2,reps:10,hold:5},
+    {id:"scap_squeeze",sets:2,reps:10,hold:5},
+    {id:"upper_trap",sets:2,sec:30},
+    {id:"levator",sets:2,sec:30},
+    {id:"doorway",sets:2,sec:30},
+    {id:"towel_ext",sets:1,reps:6,hold:5},
+    {id:"cat_cow",sets:1,reps:10},
+  ]},
+  {name:"Orta",weeks:"3–4. hafta",items:[
+    {id:"neck_mob",sets:1,reps:5},
+    {id:"wall_tuck",sets:2,reps:10,hold:8},
+    {id:"supine_lift",sets:3,reps:5,hold:10},
+    {id:"iso_neck",sets:2,reps:8,hold:6},
+    {id:"scap_squeeze",sets:3,reps:12,hold:5},
+    {id:"wall_angel",sets:2,reps:10},
+    {id:"upper_trap",sets:2,sec:30},
+    {id:"levator",sets:2,sec:30},
+    {id:"doorway",sets:2,sec:30},
+    {id:"towel_ext",sets:1,reps:8,hold:5},
+    {id:"cat_cow",sets:1,reps:10},
+  ]},
+  {name:"İleri",weeks:"5. hafta +",items:[
+    {id:"neck_mob",sets:1,reps:5},
+    {id:"wall_tuck",sets:2,reps:10,hold:10},
+    {id:"supine_lift",sets:3,reps:8,hold:10},
+    {id:"prone_tuck",sets:3,reps:8,hold:5},
+    {id:"iso_neck",sets:3,reps:8,hold:8},
+    {id:"wall_angel",sets:3,reps:12},
+    {id:"prone_ytw",sets:2,reps:8},
+    {id:"upper_trap",sets:2,sec:30},
+    {id:"levator",sets:2,sec:30},
+    {id:"doorway",sets:2,sec:45},
+    {id:"towel_ext",sets:1,reps:10,hold:5},
+    {id:"cat_cow",sets:1,reps:10},
+  ]},
+];
+const SET_REST = 20, SWITCH_REST = 5, NEXT_REST = 12, RELAX = 3;
+
+/* ---------------- Kayıt ---------------- */
+const KEY = "boyun-program-v1";
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d) return Object.assign(defaults(), d); }catch(e){}
+  return defaults();
+}
+function defaults(){ return {level:0, voice:true, sound:true, sessions:{}, remind:0}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+let S = load();
+// Önceki sürümden taşınan kayıtları al
+if(location.hash.startsWith("#import=")){
+  try{
+    const inc=JSON.parse(decodeURIComponent(location.hash.slice(8)));
+    const hadAny=Object.keys(S.sessions).length>0;
+    S.sessions=Object.assign({},inc.sessions||{},S.sessions);
+    if(!hadAny){ S.level=inc.level??S.level; S.voice=inc.voice??S.voice; S.sound=inc.sound??S.sound; S.remind=inc.remind??S.remind; }
+    save();
+  }catch(e){}
+  try{ history.replaceState(null,"",location.pathname); }catch(e){}
+}
+
+const pad = n => String(n).padStart(2,"0");
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayKey = () => dkey(new Date());
+
+function dose(it){
+  const ex = EX[it.id];
+  const side = ex.perSide ? " (her taraf)" : "";
+  if(ex.kind==="hold") return `${it.sets} set × ${it.reps} tekrar, ${it.hold} sn tut`;
+  if(ex.kind==="time") return `${it.sets} set × ${it.sec} sn${side}`;
+  return `${it.sets} set × ${it.reps} tekrar`;
+}
+function estimate(level){
+  let t=0;
+  LEVELS[level].items.forEach((it,i)=>{
+    const ex=EX[it.id], sides=ex.perSide?2:1;
+    let per = ex.kind==="hold" ? it.reps*(it.hold+RELAX) : ex.kind==="time" ? it.sec : it.reps*4;
+    t += it.sets*sides*per + (sides-1)*it.sets*SWITCH_REST + (it.sets-1)*SET_REST;
+    if(i<LEVELS[level].items.length-1) t+=NEXT_REST;
+  });
+  return Math.round(t/60);
+}
+
+/* ---------------- Görünümler ---------------- */
+const view = document.getElementById("view");
+let tab = "today";
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  tab=b.dataset.tab;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  render(); window.scrollTo(0,0);
+});
+
+function render(){
+  ({today:renderToday,library:renderLibrary,progress:renderProgress,tips:renderTips})[tab]();
+}
+
+function renderToday(){
+  const L = LEVELS[S.level];
+  const doneToday = !!S.sessions[todayKey()];
+  view.innerHTML = `
+    <div class="card notice small"><b>Önemli:</b> Bu program genel duruş ve boyun egzersizleridir, tanı/tedavi yerine geçmez.
+      Boyun eğriliğinin türü (düzleşme, ileri baş duruşu, skolyoz vb.) için bir doktor veya fizyoterapiste danış.
+      Kola yayılan uyuşma, karıncalanma, güç kaybı ya da keskin ağrı olursa egzersizi bırak.</div>
+    <div class="levels">${LEVELS.map((l,i)=>`<button data-lv="${i}" class="${i===S.level?"on":""}"><b>${l.name}</b><small>${l.weeks}</small></button>`).join("")}</div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Bugünün antrenmanı</h2>
+        <span class="muted small">≈ ${estimate(S.level)} dk · ${L.items.length} egzersiz</span>
+      </div>
+      ${doneToday?`<p class="small" style="color:var(--accent);margin:6px 0 0">✓ Bugün tamamladın. İstersen tekrar yapabilirsin.</p>`:""}
+      <ul class="exlist" style="margin-top:8px">
+        ${L.items.map((it,i)=>`<li><div class="num">${i+1}</div>${thumb(it.id)}<div><b>${EX[it.id].name}</b><div class="dose">${dose(it)}</div></div></li>`).join("")}
+      </ul>
+      <button class="btn primary big" id="start" style="margin-top:12px">▶ Başla</button>
+    </div>
+    <div class="card small muted">
+      <b style="color:var(--text)">Sıklık:</b> Haftada en az 5 gün, tercihen her gün. Germe hareketlerini gün içinde ayrıca 1–2 kez tekrarlayabilirsin.
+      Bir seviyeyi 2 hafta ağrısız ve rahat yapabiliyorsan bir üst seviyeye geç.
+    </div>`;
+  view.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{S.level=+b.dataset.lv;save();render();});
+  document.getElementById("start").onclick=()=>startRun(S.level);
+  hydrate(view);
+}
+
+function exCard(id){
+  const ex=EX[id];
+  const lv = LEVELS.map((l,i)=>l.items.some(x=>x.id===id)?l.name:null).filter(Boolean);
+  return `<details class="card"><summary>${ex.name}</summary>
+    <div style="margin-top:6px"><span class="tag">${ex.target}</span>${lv.map(n=>`<span class="tag" style="background:var(--rest-soft);color:var(--rest)">${n}</span>`).join("")}</div>
+    <p style="margin:10px 0 0"><b>Kısaca:</b> ${SHORT[id]}</p>
+    ${stage(id)}
+    <div style="text-align:center;margin-top:10px">${ytBtn(id)}</div>
+    <ol class="steps">${ex.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+    <p class="small" style="margin:8px 0 0;color:var(--warn)">⚠ ${ex.caution}</p></details>`;
+}
+function renderLibrary(){
+  liveEl = null;
+  view.innerHTML = `<p class="muted small">Her egzersize dokun: hareketi yapan insan animasyonu, kısa açıklaması ve adımları açılır.</p>` + Object.keys(EX).map(exCard).join("");
+}
+
+function streak(){
+  let n=0, d=new Date();
+  if(!S.sessions[dkey(d)]) d.setDate(d.getDate()-1);
+  while(S.sessions[dkey(d)]){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function renderProgress(){
+  const keys = Object.keys(S.sessions).sort();
+  const total = keys.length;
+  let week=0; const now=new Date();
+  for(let i=0;i<7;i++){const d=new Date(now);d.setDate(d.getDate()-i);if(S.sessions[dkey(d)])week++;}
+  // son 28 gün takvimi (pazartesi başlangıçlı)
+  const start=new Date(now); start.setDate(start.getDate()-27);
+  const offset=(start.getDay()+6)%7;
+  let cells = ["Pt","Sa","Ça","Pe","Cu","Ct","Pz"].map(x=>`<div class="hd">${x}</div>`).join("");
+  for(let i=0;i<offset;i++) cells+=`<div style="background:none"></div>`;
+  for(let i=0;i<28;i++){const d=new Date(start);d.setDate(d.getDate()+i);const k=dkey(d);
+    cells+=`<div class="${S.sessions[k]?"done":""} ${k===todayKey()?"today":""}" title="${k}">${d.getDate()}</div>`;}
+  // ağrı grafiği
+  const pts = keys.filter(k=>S.sessions[k].pain!=null).slice(-20);
+  let chart = `<p class="muted small">Antrenman sonunda ağrı puanı girdikçe burada grafik oluşur.</p>`;
+  if(pts.length>=2){
+    const W=600,H=90,p=8, step=(W-2*p)/(pts.length-1);
+    const xy=pts.map((k,i)=>[p+i*step, p+(H-2*p)*(S.sessions[k].pain/10)]).map(([x,y])=>[x,H-y]);
+    chart = `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <line x1="0" x2="${W}" y1="${H-p}" y2="${H-p}" stroke="var(--line)"/>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${xy.map(a=>a.join(",")).join(" ")}"/>
+      ${xy.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--accent)"/>`).join("")}
+    </svg><div class="row small muted" style="justify-content:space-between"><span>${pts[0]}</span><span>Son: ${S.sessions[pts[pts.length-1]].pain}/10</span><span>${pts[pts.length-1]}</span></div>`;
+  }
+  const recent = keys.slice(-8).reverse();
+  view.innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${streak()}</b><span>Gün seri</span></div>
+      <div class="stat"><b>${week}/7</b><span>Bu hafta</span></div>
+      <div class="stat"><b>${total}</b><span>Toplam</span></div>
+    </div>
+    <div class="card"><h2>Son 4 hafta</h2><div class="cal">${cells}</div></div>
+    <div class="card"><h2>Boyun ağrısı (0–10)</h2>${chart}</div>
+    <div class="card"><h2>Son antrenmanlar</h2>
+      ${recent.length?`<ul class="exlist">${recent.map(k=>{const s=S.sessions[k];return `<li><div><b>${k}</b> · ${LEVELS[s.level]?.name||""} · ${Math.round((s.dur||0)/60)} dk${s.pain!=null?` · ağrı ${s.pain}/10`:""}${s.note?`<div class="dose">${escapeHtml(s.note)}</div>`:""}</div></li>`}).join("")}</ul>`:`<p class="muted small">Henüz kayıt yok.</p>`}
+    </div>
+    <button class="btn small" id="reset" style="margin-top:4px">Tüm kayıtları sil</button>`;
+  document.getElementById("reset").onclick=()=>{ if(confirm("Tüm ilerleme kayıtları silinsin mi?")){S.sessions={};save();render();} };
+}
+
+function renderTips(){
+  view.innerHTML = `
+    <div class="card"><h2>Ayarlar</h2>
+      <label class="switch"><span>Bip sesleri</span><input type="checkbox" id="optSound" ${S.sound?"checked":""}></label>
+      <div class="switch"><span>Duruş hatırlatıcı<br><small class="muted">Bu sayfa açıkken çalışır</small></span>
+        <select id="optRemind"><option value="0">Kapalı</option><option value="30">30 dk</option><option value="45">45 dk</option><option value="60">60 dk</option></select></div>
+    </div>
+    <details class="card" open><summary>Gün içi duruş alışkanlıkları</summary><ol class="steps">
+      <li>Ekranın üst kenarı göz hizasında olsun; laptop kullanıyorsan altına kitap koy, ayrı klavye kullan.</li>
+      <li>Telefonu göz hizasına kaldır; başını öne eğerek bakma ("text neck").</li>
+      <li>Her 30–45 dakikada bir kalk, 5 çene içeri çekme + 5 kürek kemiği sıkıştırma yap.</li>
+      <li>Otururken kalçan sandalyenin dibinde, bel desteği olsun, ayaklar yerde.</li>
+      <li>Yastık boynun boşluğunu doldurmalı; çok yüksek ya da çok alçak yastıktan kaçın. Yüzüstü yatmamaya çalış.</li>
+      <li>Çantayı tek omuzda uzun süre taşıma.</li>
+    </ol></details>
+    <details class="card"><summary>Programın mantığı</summary><ol class="steps">
+      <li><b>Güçlendirme:</b> Derin boyun fleksörleri ve orta sırt kasları, başı omurganın üzerinde tutar.</li>
+      <li><b>Germe:</b> Ileri baş duruşunda kısalan göğüs, üst trapez ve levator kasları açılır.</li>
+      <li><b>Mobilite:</b> Üst sırtın açılması, boynun telafi etmek zorunda kaldığı yükü azaltır.</li>
+      <li>Kalıcı değişim için 6–12 hafta düzenli çalışma gerekir.</li>
+    </ol></details>
+    <div class="card notice"><h3>⚠ Doktora başvurman gereken durumlar</h3><ol class="steps small">
+      <li>Kola, ele yayılan ağrı, uyuşma, karıncalanma veya güçsüzlük</li>
+      <li>Baş dönmesi, görme bozukluğu, yutma güçlüğü</li>
+      <li>Travma (düşme, kaza) sonrası başlayan boyun ağrısı</li>
+      <li>Gece uyandıran, istirahatle geçmeyen ya da giderek artan ağrı; ateş, kilo kaybı</li>
+      <li>Egzersizlerden sonra ağrının 24 saatten uzun süre artması</li>
+    </ol></div>`;
+  const r=document.getElementById("optRemind"); r.value=String(S.remind||0);
+  document.getElementById("optSound").onchange=e=>{S.sound=e.target.checked;save();};
+  r.onchange=e=>{S.remind=+e.target.value;save();setupReminder(true);};
+}
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg,ms=3500){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display="none",ms);}
+
+/* ---------------- Ses ---------------- */
+let actx=null;
+function beep(freq=880,dur=.12,vol=.15){
+  if(!S.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.frequency.value=freq; g.gain.value=vol; o.connect(g); g.connect(actx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+dur); o.stop(actx.currentTime+dur+.02);
+  }catch(e){}
+}
+function say(text){
+  // Sesli konuşma kapalı (istek üzerine). Sadece kısa bip sesleri çalar.
+  return;
+}
+
+/* ---------------- Antrenman yürütücü ---------------- */
+let R=null;
+function buildQueue(level){
+  const items=LEVELS[level].items, q=[];
+  items.forEach((it,ei)=>{
+    const ex=EX[it.id], sides=ex.perSide?["Sağ taraf","Sol taraf"]:[null];
+    for(let s=1;s<=it.sets;s++){
+      sides.forEach((side,si)=>{
+        const base={ei,set:s,sets:it.sets,side};
+        if(ex.kind==="hold"){
+          for(let r=1;r<=it.reps;r++){
+            q.push({...base,kind:"work",dur:it.hold,rep:r,reps:it.reps});
+            if(r<it.reps) q.push({...base,kind:"relax",dur:RELAX,rep:r,reps:it.reps});
+          }
+        }else if(ex.kind==="time"){
+          q.push({...base,kind:"work",dur:it.sec});
+        }else{
+          q.push({...base,kind:"work",dur:null,reps:it.reps});
+        }
+        if(si<sides.length-1) q.push({...base,kind:"rest",dur:SWITCH_REST,label:"Taraf değiştir"});
+      });
+      if(s<it.sets) q.push({ei,set:s,sets:it.sets,kind:"rest",dur:SET_REST,label:"Set arası dinlen"});
+    }
+    if(ei<items.length-1) q.push({ei:ei+1,set:1,sets:items[ei+1].sets,kind:"rest",dur:NEXT_REST,label:"Sıradaki egzersize hazırlan",next:true});
+  });
+  return q;
+}
+
+function startRun(level){
+  R={level,q:buildQueue(level),i:0,left:0,end:0,paused:false,tick:null,started:Date.now(),lastBeep:null};
+  document.getElementById("runner").classList.add("show");
+  document.body.style.overflow="hidden";
+  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(l=>R&&(R.lock=l)).catch(()=>{}); }catch(e){}
+  document.getElementById("rBody").innerHTML=`<div id="rVid"></div><div id="rMain"></div>`;
+  enterPhase(true);
+}
+function stopRun(){
+  if(!R) return;
+  clearInterval(R.tick);
+  try{R.lock&&R.lock.release();}catch(e){}
+  try{speechSynthesis.cancel();}catch(e){}
+  R=null;
+  document.getElementById("runner").classList.remove("show");
+  document.body.style.overflow="";
+  render();
+}
+document.getElementById("rClose").onclick=()=>{ if(!R || R.finished || confirm("Antrenmandan çıkılsın mı? (Kaydedilmez)")) stopRun(); };
+
+function cur(){return R.q[R.i];}
+function enterPhase(announce){
+  clearInterval(R.tick);
+  const p=cur(); if(!p) return finish();
+  const ex=EX[LEVELS[R.level].items[p.ei].id];
+  R.lastBeep=null;
+  if(p.dur){ R.left=p.dur; R.end=Date.now()+p.dur*1000; if(!R.paused) R.tick=setInterval(tick,200); }
+  if(announce){
+    const firstOfEx = R.i===0 || R.q[R.i-1].ei!==p.ei || R.q[R.i-1].next;
+    if(p.kind==="work"){
+      if(firstOfEx && p.set===1 && (!p.rep||p.rep===1)) say(ex.name + (p.side? ", "+p.side : ""));
+      else if(p.rep) say(ex.kind==="hold" ? (p.rep===1?"Tut":String(p.rep)) : "");
+      else if(p.side && p.dur) say(p.side);
+      else if(!p.dur) say(`${p.reps} tekrar`);
+      beep(1046,.15);
+    }else if(p.kind==="rest"){
+      say(p.next ? "Sıradaki: "+ex.name : p.label);
+      beep(660,.15);
+    }else if(p.kind==="relax"){ beep(520,.08,.08); }
+  }
+  draw();
+}
+function tick(){
+  if(!R||R.paused) return;
+  R.left=Math.max(0,(R.end-Date.now())/1000);
+  const s=Math.ceil(R.left);
+  if(s<=3 && s>0 && R.lastBeep!==s && cur().kind!=="relax" && cur().dur>=8){ R.lastBeep=s; beep(740,.07,.1); }
+  if(R.left<=0){ next(); return; }
+  drawTimer();
+}
+function next(){ R.i++; if(R.i>=R.q.length) finish(); else enterPhase(true); }
+function prev(){
+  // önceki çalışma fazına dön
+  let j=R.i-1; while(j>0 && R.q[j].kind!=="work") j--;
+  R.i=Math.max(0,j); enterPhase(true);
+}
+function skipExercise(){
+  const ei=cur().ei; let j=R.i;
+  while(j<R.q.length && (R.q[j].ei===ei && !R.q[j].next)) j++;
+  // 'next' dinlenmesini de atla
+  while(j<R.q.length && R.q[j].next) j++;
+  R.i=j; if(R.i>=R.q.length) finish(); else enterPhase(true);
+}
+function togglePause(){
+  const p=cur(); if(!p||!p.dur) return;
+  R.paused=!R.paused;
+  if(R.paused){ clearInterval(R.tick); }
+  else { R.end=Date.now()+R.left*1000; R.tick=setInterval(tick,200); }
+  draw();
+}
+const fmt = s => { s=Math.ceil(s); return s>=60? `${Math.floor(s/60)}:${pad(s%60)}` : String(s); };
+
+function draw(){
+  const p=cur(), it=LEVELS[R.level].items[p.ei], ex=EX[it.id];
+  const exCount=LEVELS[R.level].items.length;
+  document.getElementById("rCount").textContent=`Egzersiz ${p.ei+1}/${exCount}`;
+  document.getElementById("rBar").style.width=(R.i/R.q.length*100)+"%";
+  const isRest=p.kind!=="work";
+  let lbl = p.kind==="work" ? (ex.kind==="hold"?"Tut":ex.kind==="time"?"Ger":"Yap") : p.kind==="relax" ? "Gevşe" : p.label;
+  const meta=[`Set ${p.set}/${p.sets}`]; if(p.side) meta.push(p.side); if(p.rep && ex.kind==="hold") meta.push(`Tekrar ${p.rep}/${p.reps}`);
+  const center = p.dur
+    ? `<div class="timer" id="rTimer">${fmt(R.left)}</div>${R.paused?`<div class="muted">Duraklatıldı</div>`:""}`
+    : `<div class="reps">${p.reps} tekrar</div><div class="muted small">Yavaş ve kontrollü yap, bitince “Tamamladım”a bas.</div>`;
+  if(R.vidEx!==it.id){ R.vidEx=it.id; const v=document.getElementById("rVid"); v.innerHTML=stage(it.id,true); hydrate(v); }
+  document.getElementById("rMain").innerHTML = `
+    <div class="phase ${isRest?"rest":""}">
+      <div class="lbl">${lbl}</div>
+      <div class="exname">${p.next?"Sıradaki: ":""}${ex.name}</div>
+      <div class="meta">${p.next? dose(it) : meta.join(" · ")}</div>
+      <div class="small" style="margin-top:6px">${SHORT[it.id]}</div>
+      ${center}
+    </div>
+    <div class="ctrls">
+      <button class="btn" id="bPrev">⟵ Geri</button>
+      ${p.dur ? `<button class="btn primary" id="bPause">${R.paused?"▶ Devam":"❚❚ Duraklat"}</button>`
+              : `<button class="btn primary" id="bDone">✓ Tamamladım</button>`}
+      <button class="btn" id="bNext">${isRest?"Atla ⟶":"İleri ⟶"}</button>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Nasıl yapılır?</h3><div class="row">${ytBtn(it.id)}<button class="btn small" id="bSkipEx" style="padding:6px 10px">Egzersizi atla</button></div></div>
+      <ol class="steps">${ex.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+      <p class="small" style="margin:8px 0 0;color:var(--warn)">⚠ ${ex.caution}</p>
+    </div>`;
+  document.getElementById("bPrev").onclick=prev;
+  document.getElementById("bNext").onclick=next;
+  document.getElementById("bSkipEx").onclick=skipExercise;
+  const bp=document.getElementById("bPause"); if(bp) bp.onclick=togglePause;
+  const bd=document.getElementById("bDone"); if(bd) bd.onclick=next;
+}
+function drawTimer(){ const el=document.getElementById("rTimer"); if(el) el.textContent=fmt(R.left); }
+
+function finish(){
+  clearInterval(R.tick); R.finished=true;
+  const dur=Math.round((Date.now()-R.started)/1000);
+  document.getElementById("rBar").style.width="100%";
+  document.getElementById("rCount").textContent="Bitti";
+  say("Tebrikler, antrenman tamamlandı"); beep(880,.12); setTimeout(()=>beep(1175,.2),160);
+  document.getElementById("rBody").innerHTML = `
+    <div class="card done-screen">
+      <div style="font-size:2.6rem">🎉</div>
+      <h2>Antrenman tamamlandı</h2>
+      <p class="muted">${Math.round(dur/60)} dakika · ${LEVELS[R.level].name}</p>
+    </div>
+    <div class="card">
+      <h3>Şu an boyun ağrın kaç? (0 = hiç, 10 = çok şiddetli)</h3>
+      <div class="painval" id="pv">3</div>
+      <input type="range" min="0" max="10" value="3" id="pain">
+      <h3 style="margin-top:12px">Not (isteğe bağlı)</h3>
+      <textarea id="note" rows="2" style="width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)" placeholder="Ör. levator germede sol taraf daha gergin"></textarea>
+      <button class="btn primary big" id="saveS" style="margin-top:12px">Kaydet</button>
+    </div>`;
+  const pain=document.getElementById("pain");
+  pain.oninput=()=>document.getElementById("pv").textContent=pain.value;
+  document.getElementById("saveS").onclick=()=>{
+    S.sessions[todayKey()]={level:R.level,dur,pain:+pain.value,note:document.getElementById("note").value.trim()};
+    save(); toast("Kaydedildi. Yarın görüşmek üzere!"); stopRun();
+  };
+}
+
+/* ---------------- Hatırlatıcı ---------------- */
+let remindTimer=null;
+const REMINDERS=["Çeneni içeri çek, omuzlarını gevşet 🙂","Kalk, 5 çene içeri çekme + 5 kürek kemiği sıkıştırma yap.","Ekran göz hizasında mı? Telefonu yukarı kaldır.","Derin bir nefes al, göğsünü aç, omuzları geriye-aşağı al."];
+function setupReminder(user){
+  clearInterval(remindTimer);
+  if(!S.remind) return;
+  if(user && "Notification" in window && Notification.permission==="default") Notification.requestPermission();
+  remindTimer=setInterval(()=>{
+    const msg=REMINDERS[Math.floor(Math.random()*REMINDERS.length)];
+    if(R) return;
+    beep(880,.15);
+    if("Notification" in window && Notification.permission==="granted"){ try{ new Notification("Duruş molası",{body:msg}); }catch(e){ toast(msg,8000);} }
+    else toast(msg,8000);
+  }, S.remind*60*1000);
+  if(user) toast(`Her ${S.remind} dakikada bir hatırlatılacak.`);
+}
+document.addEventListener("keydown",e=>{
+  if(!R||R.finished) return;
+  if(e.code==="Space"){ e.preventDefault(); const p=cur(); p.dur?togglePause():next(); }
+  if(e.code==="ArrowRight") next();
+  if(e.code==="ArrowLeft") prev();
+});
+setupReminder(false);
+render();
+// Telefona yüklenebilir uygulama: internetsiz çalışma (sadece kendi sitesinde, https üzerinde)
+if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost") && window.top===window){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+<script defer src="xbot.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" id="anim3d">
+import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+
+/* ===== Poz tanımları (model koordinatları: yüz +Z, yukarı +Y, kişinin solu +X) ===== */
+const DOWN=[["@","LeftArm",[.12,-1,.02]],["@","LeftForeArm",[.06,-1,.1]],["@","RightArm",[-.12,-1,.02]],["@","RightForeArm",[-.06,-1,.1]]];
+const KNEES=[["@","LeftUpLeg",[.04,-.55,.85]],["@","LeftLeg",[0,-.8,-.6]],["@","RightUpLeg",[-.04,-.55,.85]],["@","RightLeg",[0,-.8,-.6]]];
+const fr=(o,r)=>({o,r});
+const DEFS={
+  neck_mob:{cam:[[.9,1.6,2.3],[0,1.5,0]],move:.9,hold:.5,frames:[
+    fr(DOWN),fr([...DOWN,["Neck","y",22],["Head","y",23]]),fr(DOWN),fr([...DOWN,["Neck","y",-22],["Head","y",-23]]),
+    fr(DOWN),fr([...DOWN,["Neck","z",-12],["Head","z",-14]]),fr(DOWN),fr([...DOWN,["Neck","z",12],["Head","z",14]])]},
+  chin_tuck:{cam:[[-2.3,1.55,.9],[0,1.3,.05]],hold:1.8,frames:[
+    fr([...DOWN,["Spine2","x",4],["Neck","x",20],["Head","x",-20]]),fr([...DOWN,["Neck","x",-8],["Head","x",10]])]},
+  wall_tuck:{props:["wall"],cam:[[-2.3,1.5,1.3],[0,1.25,0]],hold:1.8,frames:[
+    fr([...DOWN,["Spine2","x",4],["Neck","x",20],["Head","x",-20]]),fr([...DOWN,["Neck","x",-8],["Head","x",10]])]},
+  supine_lift:{props:["mat"],mat:-.8,root:{rx:-90,y:.13},cam:[[2.6,1.15,-.5],[0,.2,-.85]],hold:1.8,frames:[
+    fr([...DOWN,...KNEES]),fr([...DOWN,...KNEES,["Neck","x",30],["Head","x",12]])]},
+  prone_tuck:{props:["mat","towelHead"],mat:.85,root:{rx:90,y:.15},cam:[[2.4,1.1,1.6],[0,.2,1.1]],hold:1.8,frames:[
+    fr([...DOWN,["Neck","x",16],["Head","x",4]]),fr([...DOWN,["Neck","x",-14],["Head","x",8]])]},
+  iso_neck:{cam:[[-1.5,1.6,2.6],[0,1.3,0]],move:1,hold:1.8,frames:[
+    fr([...DOWN,["ik","Right",{h:[-.03,.03,.2]},[-1,-.8,.3]]]),
+    fr([...DOWN,["ik","Right",{h:[-.05,.02,-.22]},[-1,.2,-.2]],["ik","Left",{h:[.05,.02,-.22]},[1,.2,-.2]]]),
+    fr([...DOWN,["ik","Right",{h:[-.2,.0,.03]},[-1,-.7,.1]]]),
+    fr([...DOWN,["ik","Left",{h:[.2,.0,.03]},[1,-.7,.1]]])]},
+  upper_trap:{cam:[[0,1.5,2.5],[0,1.45,0]],hold:2.4,frames:[
+    fr(DOWN),
+    fr([...DOWN,["Neck","z",-14],["Head","z",-18],["ik","Left",{h:[-.17,.1,.02]},[1,1,.2]],["@","RightArm",[-.25,-1,-.12]]])]},
+  levator:{cam:[[-.7,1.6,2.4],[0,1.45,0]],hold:2.4,frames:[
+    fr(DOWN),
+    fr([...DOWN,["Neck","y",18],["Head","y",20],["Neck","x",16],["Head","x",18],["ik","Left",{h:[0,.14,-.17]},[1,.7,-.2]],["@","RightArm",[-.25,-1,-.12]]])]},
+  doorway:{props:["door"],cam:[[1.7,1.75,2.5],[0,1.2,0]],hold:2.2,frames:[
+    fr([["@","LeftArm",[1,0,0]],["@","LeftForeArm",[0,1,0]],["@","RightArm",[-1,0,0]],["@","RightForeArm",[0,1,0]]]),
+    fr([["@","LeftArm",[1,0,-.55]],["@","LeftForeArm",[0,1,-.15]],["@","RightArm",[-1,0,-.55]],["@","RightForeArm",[0,1,-.15]]],{rx:7,z:.16})]},
+  scap_squeeze:{cam:[[1.9,1.7,-1.7],[0,1.3,0]],hold:1.8,frames:[
+    fr([["@","LeftArm",[.12,-1,.05]],["@","LeftForeArm",[.05,-.1,1]],["@","RightArm",[-.12,-1,.05]],["@","RightForeArm",[-.05,-.1,1]]]),
+    fr([["LeftShoulder","y",14],["RightShoulder","y",-14],["@","LeftArm",[.15,-1,-.4]],["@","LeftForeArm",[.05,-.1,1]],["@","RightArm",[-.15,-1,-.4]],["@","RightForeArm",[-.05,-.1,1]]])]},
+  wall_angel:{props:["wall"],cam:[[1.3,1.5,2.7],[0,1.35,0]],move:1.6,hold:.6,frames:[
+    fr([["@","LeftArm",[1,0,-.08]],["@","LeftForeArm",[0,1,-.05]],["@","RightArm",[-1,0,-.08]],["@","RightForeArm",[0,1,-.05]]]),
+    fr([["@","LeftArm",[.55,.85,-.08]],["@","LeftForeArm",[.2,1,-.05]],["@","RightArm",[-.55,.85,-.08]],["@","RightForeArm",[-.2,1,-.05]]])]},
+  towel_ext:{props:["mat","towelBack"],mat:-.8,root:{rx:-86,y:.14},cam:[[2.4,1.0,-.8],[0,.25,-.9]],hold:1.8,frames:[
+    fr([...KNEES,["ik","Left",{h:[.06,.06,-.2]},[1,.2,.2]],["ik","Right",{h:[-.06,.06,-.2]},[-1,.2,.2]]]),
+    fr([...KNEES,["Spine2","x",-14],["Spine1","x",-8],["Neck","x",-6],["ik","Left",{h:[.06,.06,-.2]},[1,.2,.2]],["ik","Right",{h:[-.06,.06,-.2]},[-1,.2,.2]]])]},
+  prone_ytw:{props:["mat"],mat:.85,root:{rx:90,y:.15},cam:[[2.4,2.3,2.9],[0,.1,1.0]],move:1,hold:1.4,frames:[
+    fr([["Neck","x",6],["@","LeftArm",[.55,.78,-.3]],["@","LeftForeArm",[.55,.78,-.3]],["@","RightArm",[-.55,.78,-.3]],["@","RightForeArm",[-.55,.78,-.3]]]),
+    fr([["Neck","x",6],["@","LeftArm",[1,0,-.35]],["@","LeftForeArm",[1,0,-.35]],["@","RightArm",[-1,0,-.35]],["@","RightForeArm",[-1,0,-.35]]]),
+    fr([["Neck","x",6],["@","LeftArm",[.85,-.4,-.35]],["@","LeftForeArm",[.3,.92,-.25]],["@","RightArm",[-.85,-.4,-.35]],["@","RightForeArm",[-.3,.92,-.25]]])]},
+  cat_cow:{props:["mat"],mat:1.1,root:{rx:75,y:.25},cam:[[2.7,1.1,1.25],[0,.42,1.1]],move:1.4,hold:.8,frames:[
+    fr([["Spine","x",10],["Spine1","x",11],["Spine2","x",11],["Neck","x",18],["Head","x",14]]),
+    fr([["Spine","x",-8],["Spine1","x",-9],["Spine2","x",-9],["Neck","x",-16],["Head","x",-12]])],
+    post:[["@","LeftArm",[0,-.26,.97]],["@","LeftForeArm",[0,-.26,.97]],["@","RightArm",[0,-.26,.97]],["@","RightForeArm",[0,-.26,.97]],
+          ["@","LeftUpLeg",[0,-.26,.97]],["@","LeftLeg",[0,-.97,-.26]],["@","RightUpLeg",[0,-.26,.97]],["@","RightLeg",[0,-.97,-.26]]]},
+};
+
+/* ===== Motor ===== */
+const A3={ready:null,defs:DEFS};
+window.Anim3D=A3;
+let renderer,scene,cam,model,B={},REST={},CH={},LEN={},order=[],headRestQ,props={},cur=null,host=null,t0=0,raf=0;
+const D=Math.PI/180, AX={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
+const _pq=new THREE.Quaternion(),_w=new THREE.Quaternion(),_a=new THREE.Vector3(),_b=new THREE.Vector3();
+function worldRot(b,q){ b.parent.getWorldQuaternion(_pq); const l=_pq.clone().invert().multiply(q).multiply(_pq); b.quaternion.premultiply(l); b.updateMatrixWorld(true); }
+function rot(n,ax,deg){ worldRot(B[n],_w.setFromAxisAngle(AX[ax],deg*D)); }
+function aim(n,dir){ const b=B[n],c=CH[n]; b.getWorldPosition(_a); c.getWorldPosition(_b);
+  const cur=_b.sub(_a).normalize(), want=new THREE.Vector3(...dir).normalize();
+  worldRot(b,new THREE.Quaternion().setFromUnitVectors(cur,want)); }
+function target(t){ if(Array.isArray(t)) return new THREE.Vector3(...t);
+  const hp=B.Head.getWorldPosition(new THREE.Vector3()), hq=B.Head.getWorldQuaternion(new THREE.Quaternion()).multiply(headRestQ);
+  return hp.add(new THREE.Vector3(...t.h).applyQuaternion(hq)); }
+function ik(side,t,pole){ const up=B[side+"Arm"], lo=B[side+"ForeArm"], a=LEN[side+"Arm"], b=LEN[side+"ForeArm"];
+  const S=up.getWorldPosition(new THREE.Vector3()), T=target(t), d=T.clone().sub(S);
+  const dist=Math.min(Math.max(d.length(),.05),a+b-.002), n=d.normalize();
+  const cosA=(a*a+dist*dist-b*b)/(2*a*dist), sinA=Math.sqrt(Math.max(0,1-cosA*cosA));
+  const p=new THREE.Vector3(...pole); p.sub(n.clone().multiplyScalar(p.dot(n))).normalize();
+  const E=S.clone().add(n.clone().multiplyScalar(a*cosA)).add(p.multiplyScalar(a*sinA));
+  aim(side+"Arm",E.clone().sub(S).toArray());
+  const E2=lo.getWorldPosition(new THREE.Vector3()), T2=S.clone().add(n.multiplyScalar(dist));
+  aim(side+"ForeArm",T2.sub(E2).toArray()); }
+function apply(ops){ for(const op of ops){ if(op[0]==="@") aim(op[1],op[2]); else if(op[0]==="ik") ik(op[1],op[2],op[3]); else rot(op[0],op[1],op[2]); } }
+function reset(){ for(const k of order) B[k].quaternion.copy(REST[k]); model.position.set(0,0,0); model.quaternion.identity(); model.updateMatrixWorld(true); }
+function bake(def){ if(def._k) return def._k;
+  def._k=def.frames.map(f=>{ reset(); apply(f.o); if(def.post) apply(def.post);
+    const r=Object.assign({},def.root||{},f.r||{});
+    return {q:order.map(k=>B[k].quaternion.clone()), p:new THREE.Vector3(r.x||0,r.y||0,r.z||0),
+      rq:new THREE.Quaternion().setFromEuler(new THREE.Euler((r.rx||0)*D,(r.ry||0)*D,(r.rz||0)*D))}; });
+  return def._k; }
+const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+function setPose(def,time){ const K=bake(def), n=K.length, mv=def.move||1.2, hd=def.hold||1.5, seg=mv+hd;
+  const tt=time%(n*seg), i=Math.floor(tt/seg), u=tt-i*seg, A=K[i], Bk=K[(i+1)%n];
+  const e=u<hd?0:ease((u-hd)/mv);
+  order.forEach((k,j)=>B[k].quaternion.slerpQuaternions(A.q[j],Bk.q[j],e));
+  model.position.lerpVectors(A.p,Bk.p,e); model.quaternion.slerpQuaternions(A.rq,Bk.rq,e); }
+function showProps(def){ const list=def.props||[]; for(const k in props) props[k].visible=list.includes(k); if(def.mat!=null) props.mat.position.z=def.mat; }
+function frameCam(def,w,h){ cam.aspect=w/h; cam.position.set(...def.cam[0]); cam.lookAt(...def.cam[1]);
+  cam.fov = w/h<1.1 ? 38 : 30; cam.updateProjectionMatrix(); }
+function size(){ if(!host) return; const w=host.clientWidth||320, h=host.clientHeight||240; renderer.setSize(w,h,false); if(cur) frameCam(DEFS[cur],w,h); }
+function loop(){ raf=requestAnimationFrame(loop); if(!host||!renderer.domElement.isConnected||!cur) return;
+  const def=DEFS[cur]; setPose(def,(performance.now()-t0)/1000); renderer.render(scene,cam); }
+
+A3.mount=(el,id)=>{ if(!renderer) return false; host=el; el.appendChild(renderer.domElement);
+  if(cur!==id){ cur=id; t0=performance.now(); } showProps(DEFS[id]); size(); return true; };
+A3.thumb=(id,w=240,h=180)=>{ if(!renderer) return null; if(DEFS[id]._thumb) return DEFS[id]._thumb;
+  const def=DEFS[id], K=bake(def), k=K[K.length>2?1:K.length-1], prev=renderer.getSize(new THREE.Vector2());
+  order.forEach((n,j)=>B[n].quaternion.copy(k.q[j])); model.position.copy(k.p); model.quaternion.copy(k.rq);
+  showProps(def); renderer.setSize(w,h,false); frameCam(def,w,h); renderer.render(scene,cam);
+  def._thumb=renderer.domElement.toDataURL("image/png");
+  renderer.setSize(prev.x,prev.y,false); if(cur){ showProps(DEFS[cur]); frameCam(DEFS[cur],prev.x,prev.y);} return def._thumb; };
+A3.debug=(id,k)=>{ const def=DEFS[id], K=bake(def), f=K[k]; order.forEach((n,j)=>B[n].quaternion.copy(f.q[j])); model.position.copy(f.p); model.quaternion.copy(f.rq); cur=null;
+  showProps(def); const w=host.clientWidth,h=host.clientHeight; frameCam(def,w,h); renderer.render(scene,cam); };
+A3.rebake=()=>{ for(const k in DEFS){ delete DEFS[k]._k; delete DEFS[k]._thumb; } };
+
+A3.ready=new Promise((res,rej)=>{
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.domElement.style.cssText="display:block;width:100%;height:100%";
+  scene=new THREE.Scene(); cam=new THREE.PerspectiveCamera(30,4/3,.05,50);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x9aa0aa,2.1));
+  const dl=new THREE.DirectionalLight(0xffffff,2.3); dl.position.set(1.5,4,2.5); dl.castShadow=true; dl.shadow.mapSize.set(1024,1024);
+  Object.assign(dl.shadow.camera,{left:-2.5,right:2.5,top:3,bottom:-1,near:.5,far:12}); dl.shadow.radius=4; scene.add(dl);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.ShadowMaterial({opacity:.2})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; scene.add(fl);
+  const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+  const wall=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.4,.04),mat(0xdfe3e8,.95)); wall.position.set(0,1.2,-.2); wall.receiveShadow=true; props.wall=wall;
+  const door=new THREE.Group(); const post=new THREE.BoxGeometry(.09,2.1,.14);
+  [-.5,.5].forEach(x=>{const m=new THREE.Mesh(post,mat(0xb88a5a,.7)); m.position.set(x,1.05,-.04); m.castShadow=true; door.add(m);});
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(1.09,.09,.14),mat(0xb88a5a,.7)); beam.position.set(0,2.1,-.04); door.add(beam);
+  [-1.25,1.25].forEach(x=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.4,.1),mat(0xe4e7ec,.95)); m.position.set(x,1.2,-.04); door.add(m);}); props.door=door;
+  const yoga=new THREE.Mesh(new THREE.BoxGeometry(.7,.012,2.0),mat(0x5f9e8f,.9)); yoga.receiveShadow=true; yoga.position.set(0,.006,0); props.mat=yoga;
+  const tw=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.5,24),mat(0xf0e6c8,.95)); tw.rotation.z=Math.PI/2; tw.position.set(0,.06,-1.3); tw.castShadow=true; props.towelBack=tw;
+  const th=new THREE.Mesh(new THREE.BoxGeometry(.3,.04,.22),mat(0xf0e6c8,.95)); th.position.set(0,.03,1.78); th.castShadow=true; props.towelHead=th;
+  Object.values(props).forEach(p=>{p.visible=false; scene.add(p);});
+  const bin=Uint8Array.from(atob(window.XBOT_B64),c=>c.charCodeAt(0)).buffer;
+  new GLTFLoader().parse(bin,"",g=>{
+    model=g.scene; scene.add(model);
+    model.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=false;
+        o.material=o.material.clone(); o.material.color.set(o.name.includes("Joints")?0xc4917a:0xe2b296); o.material.roughness=.6; o.material.metalness=0; }
+      if(o.isBone){ const k=o.name.replace("mixamorig",""); B[k]=o; order.push(k); } });
+    for(const k of order){ REST[k]=B[k].quaternion.clone(); const ch=B[k].children.find(c=>c.isBone); if(ch) CH[k]=ch; }
+    model.updateMatrixWorld(true);
+    for(const k of ["LeftArm","LeftForeArm","RightArm","RightForeArm"]) LEN[k]=B[k].getWorldPosition(new THREE.Vector3()).distanceTo(CH[k].getWorldPosition(new THREE.Vector3()));
+    headRestQ=B.Head.getWorldQuaternion(new THREE.Quaternion()).invert();
+    // yüz ve saç
+    const H=B.Head, hp=H.getWorldPosition(new THREE.Vector3()), sc=1/H.getWorldScale(new THREE.Vector3()).x;
+    const add=(geo,col,wp,s=[1,1,1],r=.6)=>{const m=new THREE.Mesh(geo,mat(col,r)); m.position.copy(H.worldToLocal(new THREE.Vector3(...wp))); m.scale.set(sc*s[0],sc*s[1],sc*s[2]); m.castShadow=true; H.add(m); return m;};
+    add(new THREE.SphereGeometry(.018,16,12),0xd49c80,[0,hp.y+.055,.132],[1,1.2,1]);
+    add(new THREE.SphereGeometry(.011,12,8),0x2b2b2b,[-.042,hp.y+.095,.115],[1,1,.6]);
+    add(new THREE.SphereGeometry(.011,12,8),0x2b2b2b,[.042,hp.y+.095,.115],[1,1,.6]);
+    const hair=add(new THREE.SphereGeometry(.128,32,20,0,Math.PI*2,0,Math.PI*.56),0x3b2a22,[0,hp.y+.088,-.018],[1,1,1.04],.85); hair.rotation.x=.45;
+    loop(); res(true);
+  },e=>rej(e));
+});
+A3.ready.then(()=>{A3.ok=true;dispatchEvent(new Event("anim3d-ready"));}).catch(e=>console.warn("3B model yuklenemedi",e));
+</script>
+</body>
+</html>
