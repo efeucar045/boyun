@@ -116,6 +116,9 @@ img.thumb{object-fit:cover}
 .rbody .mswitch{margin:0 0 8px}
 .mswitch button{font:inherit;font-size:.85rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
 .mswitch button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.vmap{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.vmap span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vmap select{flex:none;max-width:55%;font:inherit;font-size:.85rem;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
 .rpick{flex:1;min-width:0;margin:0 10px;font:inherit;font-size:.9rem;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
 .exlist li.pick{cursor:pointer;align-items:center}
 .exlist li.pick:hover{background:var(--accent-soft)}
@@ -376,32 +379,87 @@ function hydrate(root=document){
 }
 addEventListener("anim3d-ready", ()=>hydrate());
 
-/* ---------------- Gerçek videolar (videolar/ klasöründen) ----------------
-   Klasör yoksa (ör. GitHub sitesi) sadece manken gösterilir. */
+/* ---------------- Gerçek videolar ----------------
+   İki kaynak: (1) yanındaki videolar/ klasörü (bilgisayar), (2) kullanıcının telefona
+   eklediği videolar (sadece bu cihazda, IndexedDB'de saklanır, hiçbir yere yüklenmez). */
 let VIDOK = location.protocol==="file:";
-const useVideo = () => VIDOK && S.media!=="3d";
-const vidSrc = id => `videolar/${id}.mp4`;
-function mediaSwitch(){
-  if(!VIDOK) return "";
-  const v=useVideo();
+const VIDLOCAL = {};                                   // id -> blob: URL
+const hasVid = id => VIDOK || !!VIDLOCAL[id];
+const useVideo = id => hasVid(id) && S.media!=="3d";
+const vidSrc = id => VIDLOCAL[id] || `videolar/${id}.mp4`;
+function mediaSwitch(id){
+  if(!hasVid(id)) return "";
+  const v=useVideo(id);
   return `<div class="mswitch"><button data-media="video" class="${v?"on":""}">🎥 Video</button><button data-media="3d" class="${v?"":"on"}">🧍 Manken</button></div>`;
 }
 function media(id, live=false){
-  if(!useVideo()) return stage(id, live);
+  if(!useVideo(id)) return stage(id, live);
   return `<div class="vidbox"><video src="${vidSrc(id)}" ${live?"autoplay":""} muted loop playsinline controls preload="metadata"></video></div>`;
 }
-function mediaInner(id, live){ return mediaSwitch() + media(id, live); }
+function mediaInner(id, live){ return mediaSwitch(id) + media(id, live); }
+function refreshMedia(){ if(R && !R.finished){ R.vidEx=null; draw(); } else render(); }
+
+/* Telefondaki video deposu */
+const VDB = {
+  open(){ return this._p ||= new Promise((res,rej)=>{ const r=indexedDB.open("boyun-videolar",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("v"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); },
+  async tx(mode,fn){ const db=await this.open(); return new Promise((res,rej)=>{ const t=db.transaction("v",mode), s=t.objectStore("v"), out=fn(s);
+    t.oncomplete=()=>res(out&&out.result); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); },
+  put(id,blob){ return this.tx("readwrite",s=>s.put(blob,id)); },
+  clear(){ return this.tx("readwrite",s=>s.clear()); },
+  async all(){ const db=await this.open(); return new Promise((res,rej)=>{ const out={}, c=db.transaction("v").objectStore("v").openCursor();
+    c.onsuccess=()=>{ const k=c.result; if(k){ out[k.key]=k.value; k.continue(); } else res(out); }; c.onerror=()=>rej(c.error); }); },
+};
+async function loadLocalVideos(){
+  try{ const all=await VDB.all(); for(const id in all){ if(EX[id]){ if(VIDLOCAL[id]) URL.revokeObjectURL(VIDLOCAL[id]); VIDLOCAL[id]=URL.createObjectURL(all[id]); } } }catch(e){}
+}
+// Dosya adından hareketi tahmin et
+const VKEYS=[["wall_tuck",/wall.?chin|duvar.*(çene|cene)/i],["prone_tuck",/prone.?chin|yüzüstü.*baş|yuzustu.*bas/i],["supine_lift",/head.?lift|deep.?neck|sırtüstü|sirtustu/i],
+  ["prone_ytw",/\by[\s_-]*t[\s_-]*w\b/i],["neck_mob",/rotasyon|rotation|ısınma|isinma/i],["chin_tuck",/chin.?tuck|tilt|çene|cene/i],["iso_neck",/izometrik|isometric|zometrik/i],
+  ["upper_trap",/trapez/i],["levator",/levator/i],["doorway",/pektoral|pectoral|doorway|kapı|kapi/i],["scap_squeeze",/retraksiyon|retraction|squeeze|kürek|kurek/i],
+  ["wall_angel",/mele|angel/i],["towel_ext",/thoracic|towel|havlu/i],["cat_cow",/kedi|deve|cat.?cow/i]];
+function guessEx(name){ const n=name.replace(/\.[^.]+$/,""); if(EX[n]) return n; const k=VKEYS.find(([,re])=>re.test(n)); return k?k[0]:""; }
+function videoCard(){
+  const n=Object.keys(VIDLOCAL).length;
+  return `<div class="card"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <div><b>🎥 Kendi videoların</b><div class="small muted">${n?`${n}/14 hareketin videosu bu cihazda.`:"Henüz video eklenmedi."} Videolar sadece bu cihazda saklanır, hiçbir yere yüklenmez.</div></div>
+      <div class="row" style="gap:6px"><label class="btn primary small" style="padding:6px 12px;cursor:pointer">＋ Videoları ekle<input type="file" id="vidIn" accept="video/*,.mp4,.mov" multiple hidden></label>
+      ${n?`<button class="btn small" id="vidDel" style="padding:6px 10px">Sil</button>`:""}</div></div>
+    <div id="vidMap"></div></div>`;
+}
+function bindVideoCard(){
+  const inp=document.getElementById("vidIn"); if(!inp) return;
+  inp.onchange=()=>{
+    const files=[...inp.files]; if(!files.length) return;
+    const opts=id=>`<option value="">— atla —</option>`+Object.keys(EX).map(k=>`<option value="${k}" ${k===id?"selected":""}>${EX[k].name}</option>`).join("");
+    document.getElementById("vidMap").innerHTML=`<p class="small" style="margin:10px 0 6px">Her videonun hangi harekete ait olduğunu kontrol et:</p>
+      ${files.map((f,i)=>`<div class="vmap"><span class="small" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span><select data-i="${i}">${opts(guessEx(f.name))}</select></div>`).join("")}
+      <button class="btn primary" id="vidSave" style="margin-top:8px;width:100%">Kaydet</button>`;
+    document.getElementById("vidSave").onclick=async e=>{
+      e.target.disabled=true; e.target.textContent="Kaydediliyor…";
+      try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(_){}
+      let ok=0;
+      for(const sel of document.querySelectorAll("#vidMap select")){ const id=sel.value; if(!id) continue;
+        try{ await VDB.put(id, files[+sel.dataset.i]); ok++; }catch(err){ toast("Kaydedilemedi: telefonda yer kalmamış olabilir.",6000); break; } }
+      await loadLocalVideos(); toast(`${ok} video eklendi.`); S.media="video"; save(); render();
+    };
+  };
+  const del=document.getElementById("vidDel");
+  if(del) del.onclick=async()=>{ if(!confirm("Bu cihazdaki tüm videolar silinsin mi?")) return;
+    try{ await VDB.clear(); }catch(e){} for(const k in VIDLOCAL){ URL.revokeObjectURL(VIDLOCAL[k]); delete VIDLOCAL[k]; } toast("Videolar silindi."); render(); };
+}
+loadLocalVideos().then(()=>{ if(Object.keys(VIDLOCAL).length) refreshMedia(); });
 document.addEventListener("click", e=>{
   const b=e.target.closest("[data-media]"); if(!b) return;
   e.preventDefault(); S.media=b.dataset.media; save();
-  if(R && !R.finished){ R.vidEx=null; draw(); }
+  if(R && !R.finished){ R.vidEx=null; draw(); return; }
   document.querySelectorAll("#view .mwrap").forEach(w=>{
     w.innerHTML=mediaInner(w.dataset.ex,false); hydrate(w);
     const st=w.querySelector(".stage3d"); if(st && w.closest("details")?.open) liveIn(st);
   });
 });
 if(!VIDOK && location.protocol.startsWith("http")){
-  fetch(vidSrc("neck_mob"),{method:"HEAD"}).then(r=>{ if(r.ok){ VIDOK=true; render(); if(R&&!R.finished){ R.vidEx=null; draw(); } } }).catch(()=>{});
+  fetch("videolar/neck_mob.mp4",{method:"HEAD"}).then(r=>{ if(r.ok){ VIDOK=true; refreshMedia(); } }).catch(()=>{});
 }
 document.addEventListener("toggle", e=>{
   const d=e.target; if(!(d instanceof HTMLDetailsElement)) return;
@@ -551,8 +609,9 @@ function exCard(id){
 }
 function renderLibrary(){
   liveEl = null;
-  view.innerHTML = `<p class="muted small">Her egzersize dokun: hareketi yapan insan animasyonu, kısa açıklaması ve adımları açılır. “Bu hareketi yap” ile sadece o hareketi yapabilirsin.</p>` + Object.keys(EX).map(exCard).join("");
+  view.innerHTML = videoCard() + `<p class="muted small">Her egzersize dokun: hareketi yapan insan animasyonu, kısa açıklaması ve adımları açılır. “Bu hareketi yap” ile sadece o hareketi yapabilirsin.</p>` + Object.keys(EX).map(exCard).join("");
   view.querySelectorAll("[data-one]").forEach(b=>b.onclick=()=>runOne(b.dataset.one));
+  bindVideoCard();
 }
 
 function streak(){
